@@ -59,10 +59,10 @@ an audit trail.
 log-odds. The five largest contributions are shown to the applicant as plain-language reasons, each marked as raising
 or lowering risk; every displayed feature has a written plain-language name.
 
-\emph{Local LIME.} Applied to all 300 features with perturbations drawn from the whole training data, LIME produced a
-surrogate that described the model's global behaviour rather than the applicant. We restrict it in two ways. Only the
-25 features with the highest LightGBM gain are perturbed, while all other features keep the applicant's own values;
-and the surrogate is fitted to the model's log-odds, the scale SHAP uses. Perturbations follow LIME's quartile
+\emph{Local LIME.} With all 300 features perturbed, LIME's most important features overlapped little with SHAP's and
+changed between random seeds (Section~\ref{sec:results}). We therefore perturb only the 25 features with the highest
+LightGBM gain, while all other features keep the applicant's own values, and fit the surrogate to the model's log-odds,
+the scale SHAP uses. Perturbations follow LIME's quartile
 discretization, with 5{,}000 samples per explanation and a fixed seed, so the same applicant always receives the same
 explanation. Officers see both the SHAP contributions and the LIME rules.
 
@@ -78,7 +78,7 @@ down payment;
 \item waiting $w \in \{0, 3, 6, 12\}$ months before re-applying, while staying in the same job and making no new
 credit applications.
 \end{itemize}
-Waiting is modelled explicitly: employment, registration, identity-document, telephone and car records age by $w$
+Waiting is modeled explicitly: employment, registration, identity-document, telephone and car records age by $w$
 months, and credit-bureau enquiries move to longer windows or expire. The applicant's own age is held fixed, so no
 option depends on growing older. All derived features are recomputed through the same pipeline as the model's input.
 
@@ -114,15 +114,16 @@ option, the features that changed are explained with SHAP, so the applicant sees
 A deployed model is retrained periodically, and an option computed against the current model can fail on the next
 one. To anticipate this, we train $K$ bootstrap models: each repeats the training of the final model (same features,
 parameters, early stopping and cutoff rule) on a resample, with replacement, of the training data, with its own seed.
-An option is called \emph{ensemble-robust} if, in addition to the conditions above, it reaches the better band on all
-$K = 5$ of these models, each with its own cutoffs:
+An option is called \emph{ensemble-robust} if, in addition to the conditions above, it reaches the better band on at
+least $q$ of these $K = 5$ models, each with its own cutoffs:
 \begin{equation}
-\left|\{\,k : d_k(x') \text{ is better than } d(x)\,\}\right| \geq K.
+\left|\{\,k : d_k(x') \text{ is better than } d(x)\,\}\right| \geq q.
 \label{eq:agree}
 \end{equation}
+We use $q = K$ unless stated otherwise.
 Requiring agreement makes the search stricter, and some applicants receive no ensemble-robust option. The application
-therefore uses a \emph{hybrid}: ensemble-robust options are listed first and labelled as likely to hold if the model is
-updated, and standard options fill the remaining places, labelled as possibly changing. The applicant always receives
+therefore uses a \emph{hybrid}: ensemble-robust options are listed first and labeled as likely to hold if the model is
+updated, and standard options fill the remaining places, labeled as possibly changing. The applicant always receives
 the same coverage as the standard search, and the most durable advice comes first.
 
 \subsection{Officer Workflow and Reports}

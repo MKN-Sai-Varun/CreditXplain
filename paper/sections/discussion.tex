@@ -3,15 +3,17 @@
 
 \subsection{Discussion}
 The results support treating explanation, recourse and fairness as parts of one decision process rather than as
-separate analyses. An explanation that is the same for every applicant, as whole-model LIME turned out to be, gives the
-applicant and the officer nothing to act on; restricting LIME to the applicant's neighbourhood made it agree with SHAP
-and made the two explanations shown in the application consistent with each other.
+separate analyses. For explanations, the configuration decides what the reader sees. The default LIME agreed well with
+SHAP on SHAP's own main features, yet put largely different features at the top of its list. Restricting LIME to the
+model's most important features made the two explanations shown in the application more consistent and stable.
 
 For recourse, the main finding is that validity against the current model is not enough. Three quarters of the
 options that the standard search found for rejected applicants failed on at least one model retrained on the same
-data. Every safeguard we added (the safety margin, the plausibility check and agreement of retrained models) trades
-coverage for durability, and no single setting is best on both. The hybrid resolves this for the applicant: it keeps
-the coverage of the standard search, lists the options most likely to last first, and labels each option honestly. In
+data. The safety margin and the agreement rule trade coverage for durability, and no single setting is best on both. The
+hybrid eases this for the applicant: it keeps the coverage of the standard search, lists the options most likely to
+last first, and labels each option accordingly. Random search is a stronger baseline than expected: it changes all three
+loan levers at once, and its larger changes often hold. The benefit of the agreement rule is clearest against a search
+for the cheapest option. In
 deployment, the same search models can be refreshed whenever the production model is retrained.
 
 The age experiment illustrates why fairness questions cannot always be settled by removing a feature. Without the
@@ -28,8 +30,9 @@ cannot show because it has no real application dates. The robustness figures als
 every result with training-only cleaning statistics, the recourse shares moved by 1 to 5 percentage points while every
 conclusion held.
 
-\emph{Small DiCE sample.} Because of its run time, DiCE was evaluated on 20 applicants per tier, and its results
-should be read as indicative.
+\emph{Durability remains limited.} Even with the hybrid, most applicants do not receive an option that is usable and
+holds on all five held-out models, and its advantage over random search is not significant for Review applicants. The
+application therefore labels options by expected durability and does not promise an outcome.
 
 \emph{Model-based, not causal, recourse.} The engine assumes that a change affects only the features it modifies, and
 the waiting option assumes that the applicant keeps the same job and makes no new credit applications. A causal model

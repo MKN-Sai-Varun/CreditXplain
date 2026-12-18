@@ -27,10 +27,10 @@ Hyderabad, Telangana, India (e-mail: FILL IN)}
 {Sai Varun \headeretal: CreditXplain: Explainable, Counterfactual-Driven Credit Decisions}
 {Sai Varun \headeretal: CreditXplain: Explainable, Counterfactual-Driven Credit Decisions}
 
-\corresp{Corresponding author: MKN Sai Varun (e-mail: FILL IN).}
+\corresp{Corresponding author: MKN Sai Varun (e-mail: mknsvarun@gmail.com).}
 
 \begin{abstract}
-Machine learning models are widely used to decide who receives credit, but applicants and loan officers need more than a risk score: they need to know why a decision was made, what would change it, and whether the decision holds once the model is updated. This paper presents CreditXplain, an explainable, counterfactual-driven decision support system for credit risk prediction. Eligibility rules are applied before a gradient-boosted risk model, a three-band router approves, rejects or refers each application to a loan officer, and every decision is explained with Shapley additive explanations and with a local surrogate explanation restricted to the applicant's neighbourhood. Applicants who are not approved receive recourse options over the loan amount, income, repayment period and waiting time, with a safety margin, a plausibility check and limits set by the applicant. To make this advice durable, options are also required to hold on several bootstrap-retrained models. On the Home Credit Default Risk dataset, the model reaches a test area under the receiver operating characteristic curve of 0.767, and the local explanations raise the rank correlation with Shapley values from 0.02 to 0.64. Requiring agreement of retrained models more than doubles the share of recourse options that remain valid on held-out retrained models, from 24.4\% to 53.3\%. Removing age from the model widens the age gap in approval, so the age policy is applied as explicit eligibility rules instead. A complete decision with explanations, recourse and a report takes 158~ms.
+Machine learning models increasingly decide who receives credit, but applicants and loan officers need more than a risk score: they need to know why a decision was made, what would change it, and whether that advice holds once the model is updated. This paper presents CreditXplain, an explainable, counterfactual-driven decision support system for credit risk. Eligibility rules are applied before a gradient-boosted risk model, a three-band router approves, rejects or refers each application to a loan officer, and every decision is explained with Shapley additive explanations and with a local surrogate restricted to the model's most important features. Applicants who are not approved receive recourse options over the loan amount, income, repayment period and waiting time, with a safety margin and a plausibility check. Options that also hold on several bootstrap-retrained models are listed first. On the Home Credit Default Risk dataset, the model reaches a test area under the receiver operating characteristic curve of 0.767. The local surrogate shares 55\% of its ten most important features with the Shapley explanation, against 11\% for the default configuration. For the same rejected applicants, requiring agreement of retrained models raises the share of options that remain valid on five held-out retrained models from 31.7\% to 53.3\%, at the price of larger changes; 600 new applicants show the same pattern. Removing age from the model widens the age gap in approval, so the age policy is applied as explicit eligibility rules. A complete decision with explanations, recourse and a report takes 158~ms.
 \end{abstract}
 
 \begin{keywords}
@@ -57,39 +57,40 @@ Algorithmic recourse, counterfactual explanations, credit risk, decision support
 % Keep each biography at least about eight lines long: the photo is 1.25 in tall, and a shorter
 % biography lets the next one start beside the photo instead of below it.
 \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{a1.png}}]{MKN Sai Varun}
-is currently pursuing the B.Tech. degree in computer science and engineering at Keshav Memorial Institute of
-Technology (KMIT), Hyderabad, India, expected in 2027. In this work, MKN Sai Varun was responsible for FILL IN: role,
-for example data preparation and the risk model, the explanation methods, the recourse engine, or the application
-and the fairness analysis. FILL IN: one or two sentences on other projects, internships, publications or awards,
-or delete this sentence. Research interests include explainable machine learning, decision support systems and
-FILL IN: one or two further areas.
+is currently pursuing the B.Tech. degree in computer science and engineering (artificial intelligence and machine
+learning) at Keshav Memorial Institute of Technology (KMIT), Hyderabad, India, affiliated to Jawaharlal Nehru
+Technological University Hyderabad, and is expected to graduate in 2027.
+
+He led this work and was responsible for the design of the decision process, the counterfactual recourse engine and its robustness to model retraining, the local
+explanation method, the experimental evaluation and the preparation of the manuscript. His research interests
+include explainable and fair machine learning, algorithmic recourse and AI systems.
 \end{IEEEbiography}
 
 \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{a1.png}}]{Arnav Agarwal}
 is currently pursuing the B.Tech. degree in computer science and engineering at Keshav Memorial Institute of
-Technology (KMIT), Hyderabad, India, expected in 2027. In this work, Arnav Agarwal was responsible for FILL IN: role,
+Technology (KMIT), Hyderabad, India, expected in 2027. In this work, he was responsible for FILL IN: role,
 for example data preparation and the risk model, the explanation methods, the recourse engine, or the application
 and the fairness analysis. FILL IN: one or two sentences on other projects, internships, publications or awards,
-or delete this sentence. Research interests include explainable machine learning, decision support systems and
-FILL IN: one or two further areas.
+or delete this sentence. His research interests include explainable machine learning, decision support
+systems and FILL IN: one or two further areas.
 \end{IEEEbiography}
 
 \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{a1.png}}]{K Preetham Reddy}
 is currently pursuing the B.Tech. degree in computer science and engineering at Keshav Memorial Institute of
-Technology (KMIT), Hyderabad, India, expected in 2027. In this work, K Preetham Reddy was responsible for FILL IN: role,
+Technology (KMIT), Hyderabad, India, expected in 2027. In this work, he was responsible for FILL IN: role,
 for example data preparation and the risk model, the explanation methods, the recourse engine, or the application
 and the fairness analysis. FILL IN: one or two sentences on other projects, internships, publications or awards,
-or delete this sentence. Research interests include explainable machine learning, decision support systems and
-FILL IN: one or two further areas.
+or delete this sentence. His research interests include explainable machine learning, decision support
+systems and FILL IN: one or two further areas.
 \end{IEEEbiography}
 
 \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{a1.png}}]{Pranav Kasanagottu}
 is currently pursuing the B.Tech. degree in computer science and engineering at Keshav Memorial Institute of
-Technology (KMIT), Hyderabad, India, expected in 2027. In this work, Pranav Kasanagottu was responsible for FILL IN: role,
+Technology (KMIT), Hyderabad, India, expected in 2027. In this work, he was responsible for FILL IN: role,
 for example data preparation and the risk model, the explanation methods, the recourse engine, or the application
 and the fairness analysis. FILL IN: one or two sentences on other projects, internships, publications or awards,
-or delete this sentence. Research interests include explainable machine learning, decision support systems and
-FILL IN: one or two further areas.
+or delete this sentence. His research interests include explainable machine learning, decision support
+systems and FILL IN: one or two further areas.
 \end{IEEEbiography}
 
 \EOD

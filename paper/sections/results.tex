@@ -6,8 +6,8 @@ Table~\ref{tab:models} compares the final model with the baselines. The final Li
 of 0.767 and an area under the precision-recall curve (PR-AUC) of 0.255, against 0.748 for the best baseline (XGBoost trained on SMOTE-balanced data). Excluding
 gender lowers the ROC-AUC by only 0.0015. The ten bootstrap-retrained models reach $0.7609 \pm 0.0009$; they are
 slightly weaker because each is trained on a resample with repeated rows, and their small spread indicates a stable
-training procedure. The base paper reported a ROC-AUC of 0.720 for LightGBM on the same dataset~\cite{shreya2025base};
-the preprocessing and features differ, so this is an indication rather than a controlled comparison.
+training procedure. The base paper reported a ROC-AUC of 0.720 for LightGBM~\cite{shreya2025base}, but it does not name
+its dataset, so the two values are not directly comparable.
 
 \input{tables/models}
 
@@ -19,18 +19,21 @@ probabilities shown to officers and applicants are well calibrated.
 \input{tables/bands}
 
 \subsection{Explanations}
-Table~\ref{tab:explanations} and Fig.~\ref{fig:explanations} compare the two LIME set-ups with SHAP. LIME applied to
-the whole model is effectively unrelated to the applicant: its rank correlation with SHAP is 0.02, it gets the
-direction of SHAP's top five features right about half the time, and its locality gap is zero, which means its
-explanation agrees as well with another applicant's SHAP values as with the applicant's own. Local LIME raises the
-rank correlation to 0.64 and the sign agreement to 73\%, its locality gap of 0.51 shows that its explanations are
-specific to the applicant, and the top five features stay the same across seeds in 83\% of cases. The improvement holds
-in all three bands (Fig.~\ref{fig:explanations}).
+Table~\ref{tab:explanations} and Fig.~\ref{fig:explanations} compare the LIME set-ups with SHAP. How LIME is
+configured and read changes the result considerably. Raw weights without discretization are unrelated to SHAP (rank
+correlation 0.02), because they are slopes and not contributions; multiplying them by the applicant's standardized
+values raises the correlation to 0.67. The library default has the highest rank correlation (0.73) and sign agreement
+(92\%) over SHAP's main features, but it ranks other features above them: only 11\% of its ten most important features
+are also among SHAP's, and its top five change between seeds (overlap 0.32). Local LIME shares 55\% of its ten most
+important features with SHAP, is stable across seeds (0.83) and takes less than a third of the default's time, at the price of a lower
+rank correlation (0.64) and sign agreement (73\%). The rescaled weights agree with SHAP about as well as local LIME, and
+better on sign, but are less stable across seeds (0.75) and do not give the threshold rules that officers read. We use local LIME because an officer sees only
+the top features, and these should be stable and consistent with the SHAP explanation shown next to them.
 
 \input{tables/explanations}
 
 \Figure[t!](topskip=0pt, botskip=0pt, midskip=0pt){figures/fig4_explanations.pdf}
-{Agreement of whole-model and local LIME with SHAP, by decision band.\label{fig:explanations}}
+{Agreement of three LIME set-ups with SHAP, by decision band.\label{fig:explanations}}
 
 \subsection{Recourse}
 Tables~\ref{tab:recourse_reject_to_review} and~\ref{tab:recourse_review_to_approve} report all methods, and
@@ -46,8 +49,9 @@ Fig.~\ref{fig:recourse} summarizes the main ones.
 rejected applicants and 37.0\% of Review applicants. Adding the waiting lever raises this to 62.0\% and 45.3\%. Random
 search reaches a similar coverage among rejected applicants (59.7\%), but its options change all three levers, whereas
 the proposed engine changes 1.5 on average and asks for a smaller change (0.185 against 0.269). The baseline engine,
-which has neither the safety margin nor the plausibility check, produces a usable option for only 22.7\% and 12.0\% of
-applicants: most of its suggestions either land just past the cutoff or describe an implausible loan.
+which has neither the safety margin nor the plausibility check, finds an option for 88.0\% and 63.0\% of applicants, but
+a usable one for only 22.7\% and 12.0\%: most of its suggestions either land just past the cutoff or describe an
+implausible loan.
 
 \emph{Ablations.} Without the safety margin, the engine finds options for most applicants, but only 10.0\% of
 rejected applicants receive one that clears the margin, and the share of options that hold on the retrained models
@@ -57,20 +61,41 @@ the margin, against 57.3\% with it, because the cheapest option found is then of
 
 \emph{Robustness to retraining.} Standard options are fragile: only 24.4\% of the proposed engine's options for
 rejected applicants, and 11.7\% for Review applicants, still reach the promised band on all five held-out retrained
-models. Requiring agreement of the five search models raises these shares to 53.3\% and 43.4\%
-(Fig.~\ref{fig:robustness}), at the cost of coverage (40.0\% and 17.7\%). The hybrid used by the application keeps the
-coverage of the standard search with waiting and gives the largest share of applicants an option that is both usable
-and survives retraining: 23.7\% of rejected applicants and 11.0\% of Review applicants, against 17.7\% and 8.7\% for
-random search, 14.3\% and 5.0\% for the standard search with waiting, and 8.7\% and 1.7\% for the baseline engine.
+models (Fig.~\ref{fig:robustness}). With agreement of the five search models, the shares are 53.3\% and 43.4\%, but
+fewer applicants receive an option (40.0\% and 17.7\%). Part of this difference comes from which applicants receive
+one. For the same applicants (Table~\ref{tab:same_applicants}), agreement raises the share that holds from 31.7\% to
+53.3\% for Reject to Review and from 18.9\% to 43.4\% for Review to Approve ($p<0.001$ for both), and the mean change
+asked for rises from 0.134 to 0.210 and from 0.182 to 0.249. Some applicants are close to a cutoff: with no change at
+all, 26.7\% of rejected and 20.7\% of Review applicants reach the better band on at least one held-out model, but only
+1\% on all five.
+
+\emph{Hybrid.} The hybrid keeps the coverage of the standard search with waiting and gives the largest share of
+applicants an option that is both usable and holds: 23.7\% of rejected and 11.0\% of Review applicants
+(Table~\ref{tab:confirmation}). This is more than the standard search with waiting (14.3\% and 5.0\%), DiCE (9.7\% and
+3.0\%) and the baseline engine (8.7\% and 1.7\%), with $p<0.001$ in every case. Against random search (17.7\% and
+8.7\%), the difference is significant for rejected applicants ($p=0.002$) but not for Review applicants ($p=0.14$), and
+the hybrid also has the waiting lever, which random search lacks. With the loan levers alone, the ensemble-robust
+search and random search do not differ significantly ($p=0.10$ and $p=0.61$).
+
+\emph{New applicants.} On 600 new applicants, the hybrid again ranks first in both tiers. It gives 28.7\%
+of rejected and 9.3\% of Review applicants a usable option that holds, against 13.3\% and 6.3\% for the standard search
+with waiting ($p<0.001$ and $p=0.012$) and 21.7\% and 7.7\% for random search ($p=0.005$ and $p=0.40$). For the same
+applicants, agreement raises the share of options that hold from 26.0\% to 55.9\% ($p<0.001$) and from 22.0\% to 39.0\%
+($p=0.039$). The gain is weaker for new Review applicants: with the loan levers alone, the share of all applicants
+given a usable option that holds rises only from 4.3\% to 5.3\% ($p=0.58$).
+
+\input{tables/same_applicants}
+\input{tables/confirmation}
 
 \Figure[t!](topskip=0pt, botskip=0pt, midskip=0pt){figures/fig3_robustness.pdf}
 {Number of held-out retrained models on which each method's options for rejected applicants still reach the promised
 band.\label{fig:robustness}}
 
-\emph{Comparison with DiCE.} On the 20 applicants per tier on which DiCE was run, it produced a usable option for 20\%
-of rejected and 5\% of Review applicants, against 60\% and 40\% for the hybrid on the same applicants, and took about
-twice as long per applicant (216~ms against 95~ms). Its options also asked for larger changes. These figures rest on
-a small sample and are indicative only.
+\emph{Comparison with DiCE.} DiCE finds an option for 53.3\% of rejected and 36.7\% of Review applicants, but a usable
+one for only 17.7\% and 10.0\%, against 62.0\% and 45.3\% for the hybrid. The options it finds often hold (51.9\% and
+26.4\%), but they ask for larger changes: where both methods found an option, the mean change is 0.408 against 0.301 for
+rejected applicants and 0.413 against 0.306 for Review applicants. DiCE takes about twice as long per applicant
+(176~ms against 95~ms for rejected applicants).
 
 \emph{Sensitivity to the price of waiting.} Qualification does not depend on $\lambda$ in \eqref{eq:cost}, so coverage
 is unaffected; only the order of the options can change. Doubling $\lambda$ to 0.08 changes the first option offered for

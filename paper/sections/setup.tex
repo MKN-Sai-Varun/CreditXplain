@@ -6,8 +6,9 @@ We use the application table of the Home Credit Default Risk dataset~\cite{homec
 the credit bureau and previous-application tables (Table~\ref{tab:dataset}). The target marks applicants who had
 payment difficulties; 8.07\% of the 307{,}511 applicants are positive. The data are split once, stratified by the
 target, into 80\% for training and 20\% (61{,}503 applicants) for testing; 20\% of the training part is held out as a
-validation set for early stopping and for choosing the cutoffs. Every result is reported on the test set, which is used
-for nothing else.
+validation set for early stopping and for choosing the cutoffs. Every result is reported on the test set, which is not used for training
+or for choosing the cutoffs. The design of the recourse engine was refined on one sample of test applicants, so we
+repeat its evaluation on new applicants.
 
 \input{tables/dataset}
 
@@ -27,9 +28,11 @@ ROC-AUC and the precision, recall and F1 score at each model's F1-optimal thresh
 LightGBM~\cite{ke2017lightgbm} and scikit-learn~\cite{pedregosa2011sklearn}.
 
 \subsection{Explanation Agreement}
-We compare two LIME set-ups with SHAP on 150 test applicants, 50 from each band: LIME on all features with
-perturbations drawn from the whole training data, as it is commonly configured, and the local
-LIME of Section~\ref{sec:method}. Each is run with five seeds. We report the overlap between the five and ten
+We compare four LIME set-ups with SHAP on 150 test applicants, 50 from each band: (i) all features without
+discretization, reading the raw weights, which are slopes; (ii) the same weights multiplied by the applicant's
+standardized values, which makes them contributions, as SHAP values are; (iii) the library default, with all features
+and quartile discretization; and (iv) the local LIME of Section~\ref{sec:method}. Agreement is measured on the first
+of five seeds. We report the overlap between the five and ten
 most important features of LIME and SHAP; the Spearman rank correlation of the LIME weights with the SHAP values over
 SHAP's 25 most important features; the share of SHAP's top five features whose direction LIME reproduces; the
 \emph{locality gap}, the rank correlation with the applicant's own SHAP values minus that with another applicant's, which
@@ -38,6 +41,8 @@ is near zero for an explanation that is the same for everyone; and the overlap o
 \subsection{Recourse Evaluation}
 \emph{Applicants.} We draw 300 rejected and 300 Review applicants at random from the test set. Recourse for the
 rejected applicants targets Review, and for the Review applicants it targets Approve.
+To check that the conclusions do not depend on the sample used during development, we repeat the evaluation, with no
+change to the engine, on 300 new rejected and 300 new Review applicants that do not overlap with the first sample.
 
 \emph{Methods.} We compare the following methods on the same applicants. Unless stated otherwise, they use the three
 loan levers of Section~\ref{sec:recourse} within the same bounds.
@@ -52,8 +57,7 @@ the cheapest qualifying point;
 \item \emph{Baseline engine}: the grid search without the safety margin and the plausibility check, as in the first
 version of the system;
 \item \emph{DiCE}~\cite{mothilal2020dice}: the model-agnostic random method on the same levers, with its post-hoc
-sparsity step, scored through the same feature pipeline; because of its run time it is evaluated on 20 applicants per
-tier;
+sparsity step, scored through the same feature pipeline;
 \item \emph{Ablations}: the proposed engine without the margin, without the plausibility check, and with a margin of
 0.2.
 \end{itemize}
@@ -68,6 +72,11 @@ models 6--10 are never seen by any search and are used only for evaluation. An o
 model if, applied to the applicant, it reaches the promised band with that model's own cutoffs. We report the share of
 options that hold on all five evaluation models, and the share of applicants who receive an option that is both usable
 and holds on all five.
+
+\emph{Statistics.} Shares of applicants are given with 95\% Wilson intervals. Methods are compared applicant by
+applicant with two-sided exact McNemar tests, without correction for multiple comparisons. Because the agreement rule
+also selects applicants for whom recourse is easier, we compare ensemble-robust and standard options on the applicants
+for whom both were found.
 
 \subsection{Fairness}
 We audit decisions by age band (under 25, 25--35, 35--45, 45--55 and over 55) and by whether the applicant has
@@ -88,5 +97,5 @@ technical terms. No study with applicants was conducted; Section~\ref{sec:discus
 
 \subsection{Reproducibility}
 One script rebuilds every model and result from the raw data, and a separate script builds every table and figure in
-this paper from the result files. The code, including 279 automated tests, is available at
+this paper from the result files. The code, including automated tests, is available at
 \url{https://github.com/MKN-Sai-Varun/CreditXplain}.
