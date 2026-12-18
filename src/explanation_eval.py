@@ -1,8 +1,12 @@
 """
-SHAP vs LIME agreement on held-out applicants, for two LIME set-ups:
-  lime_default : LIME on all features, continuous, sampled around the
-                 training mean (the set-up used before Phase 4.7)
-  lime_local   : src/lime_local.py (top-gain features, sampled per applicant)
+SHAP vs LIME agreement on held-out applicants, for four LIME set-ups:
+  lime_continuous : LIME on all features without discretization (the set-up used
+                    before Phase 4.7); its weights are slopes, not contributions
+  lime_scaled     : the same weights times the applicant's standardized values,
+                    which puts them on SHAP's footing (contributions)
+  lime_library    : the lime package's default (quartile discretization, all features)
+  lime_local      : src/lime_local.py (25 top-gain features, the rest held at the
+                    applicant's values)
 
 Both are fitted to the model's log-odds, the scale SHAP uses.
 Run: python3 -m src.explanation_eval [--per-band 50] [--seeds 5]
@@ -79,8 +83,10 @@ def main():
     other = np.roll(np.arange(len(Xs)), 1)
 
     raw = lambda Z: model.predict(Z, raw_score=True)
-    default = LimeTabularExplainer(background.values, feature_names=feats, mode="regression",
-                                   discretize_continuous=False, random_state=0)
+    continuous = [LimeTabularExplainer(background.values, feature_names=feats, mode="regression",
+                                       discretize_continuous=False, random_state=seed) for seed in range(args.seeds)]
+    mean, std = background.mean().values, background.std().values
+    std = np.where(std > 0, std, np.inf)      # constant columns contribute nothing
     local = LocalLime(model, feats, background)
 
     rows = []
@@ -88,12 +94,20 @@ def main():
         x = Xs.iloc[i].values
         band = bands[pick[i]]
 
-        t = time.perf_counter()
-        e = default.explain_instance(x, raw, num_features=len(feats), num_samples=5000)
-        ms_default = 1000 * (time.perf_counter() - t)
-        w_default = np.zeros(len(feats))
-        for j, w in e.as_map()[1]:
-            w_default[j] = w
+        def full_lime(explainer):
+            t = time.perf_counter()
+            e = explainer.explain_instance(x, raw, num_features=len(feats), num_samples=5000)
+            ms = 1000 * (time.perf_counter() - t)
+            w = np.zeros(len(feats))
+            for j, v in e.as_map()[1]:
+                w[j] = v
+            return w, e.score, ms
+
+        cont = [full_lime(explainer) for explainer in continuous]
+        w_cont, r2_cont, ms_cont = cont[0]
+        z = (x - mean) / std
+        library = [full_lime(LimeTabularExplainer(background.values, feature_names=feats, mode="regression",
+                                                  random_state=seed)) for seed in range(args.seeds)]
 
         runs = []
         for seed in range(args.seeds):
@@ -105,7 +119,12 @@ def main():
             runs.append((w_full, score, ms))
         w_local, score_local, ms_local = runs[0]
 
-        for name, w, score, ms in (("lime_default", w_default, e.score, ms_default),
+        stability = {name: np.mean([jaccard(top(a[0], 5), top(b[0], 5)) for a, b in combinations(r, 2)])
+                     for name, r in (("lime_continuous", cont), ("lime_scaled", [(w * z,) for w, _, _ in cont]),
+                                     ("lime_library", library), ("lime_local", runs))}
+        for name, w, score, ms in (("lime_continuous", w_cont, r2_cont, ms_cont),
+                                   ("lime_scaled", w_cont * z, r2_cont, ms_cont),
+                                   ("lime_library", *library[0]),
                                    ("lime_local", w_local, score_local, ms_local)):
             own = agreement(w, sv[i])
             shuffled = agreement(w, sv[other[i]])
@@ -114,9 +133,7 @@ def main():
                 **own,
                 "surrogate_r2": score,
                 "locality_gap": own["spearman"] - shuffled["spearman"],
-                "seed_stability_top5": (np.mean([jaccard(top(a[0], 5), top(b[0], 5))
-                                                 for a, b in combinations(runs, 2)])
-                                        if name == "lime_local" else np.nan),
+                "seed_stability_top5": stability.get(name, np.nan),
                 "latency_ms": ms,
             })
         if (i + 1) % 30 == 0:

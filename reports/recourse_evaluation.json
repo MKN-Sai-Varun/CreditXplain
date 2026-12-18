@@ -40,23 +40,23 @@
         "unchanged_applicant_already_promised_on_any": 0.2667
       },
       "dice": {
-        "applicants": 20,
-        "coverage": 0.5,
+        "applicants": 300,
+        "coverage": 0.5333,
         "improves_share": 1.0,
-        "mean_cost": 0.3861,
-        "median_cost": 0.3542,
-        "mean_levers": 1.8,
-        "plausible_share": 0.4,
+        "mean_cost": 0.4444,
+        "median_cost": 0.4741,
+        "mean_levers": 1.831,
+        "plausible_share": 0.3312,
         "robust_share": 1.0,
-        "latency_ms_mean": 216.2,
-        "latency_ms_p95": 766.3,
-        "suggestions_outside_lever_space": 30,
+        "latency_ms_mean": 176.1,
+        "latency_ms_p95": 416.3,
+        "suggestions_outside_lever_space": 530,
         "retrained_models": 5,
-        "holds_on_all_retrained": 0.5,
-        "holds_on_all_retrained_fixed_cutoffs": 0.5,
-        "mean_retrained_models_held": 4.2,
-        "usable_and_holds_on_all": 0.15,
-        "unchanged_applicant_already_promised_on_any": 0.3
+        "holds_on_all_retrained": 0.5188,
+        "holds_on_all_retrained_fixed_cutoffs": 0.55,
+        "mean_retrained_models_held": 4.169,
+        "usable_and_holds_on_all": 0.0967,
+        "unchanged_applicant_already_promised_on_any": 0.2667
       },
       "hybrid": {
         "applicants": 300,
@@ -154,7 +154,7 @@
         "applicants": 300,
         "coverage": 0.4667,
         "improves_share": 1.0,
-        "mean_cost": 0.2843,
+        "mean_cost": 0.2842,
         "median_cost": 0.19,
         "mean_levers": 1.857,
         "uses_wait_share": 0.1643,
@@ -233,7 +233,7 @@
         "coverage": 0.4667,
         "improves_share": 1.0,
         "mean_cost": 0.1823,
-        "median_cost": 0.1388,
+        "median_cost": 0.1387,
         "mean_levers": 1.557,
         "plausible_share": 1.0,
         "robust_share": 0.1714,
@@ -265,23 +265,23 @@
         "unchanged_applicant_already_promised_on_any": 0.2067
       },
       "dice": {
-        "applicants": 20,
-        "coverage": 0.25,
+        "applicants": 300,
+        "coverage": 0.3667,
         "improves_share": 1.0,
-        "mean_cost": 0.512,
-        "median_cost": 0.3965,
-        "mean_levers": 2.0,
-        "plausible_share": 0.2,
+        "mean_cost": 0.4334,
+        "median_cost": 0.4203,
+        "mean_levers": 1.827,
+        "plausible_share": 0.2727,
         "robust_share": 1.0,
-        "latency_ms_mean": 126.5,
-        "latency_ms_p95": 149.5,
-        "suggestions_outside_lever_space": 20,
+        "latency_ms_mean": 160.4,
+        "latency_ms_p95": 363.2,
+        "suggestions_outside_lever_space": 374,
         "retrained_models": 5,
-        "holds_on_all_retrained": 0.2,
-        "holds_on_all_retrained_fixed_cutoffs": 0.2,
-        "mean_retrained_models_held": 3.0,
-        "usable_and_holds_on_all": 0.0,
-        "unchanged_applicant_already_promised_on_any": 0.25
+        "holds_on_all_retrained": 0.2636,
+        "holds_on_all_retrained_fixed_cutoffs": 0.2636,
+        "mean_retrained_models_held": 3.4,
+        "usable_and_holds_on_all": 0.03,
+        "unchanged_applicant_already_promised_on_any": 0.2067
       },
       "hybrid": {
         "applicants": 300,
@@ -530,11 +530,11 @@
             "<25": {
               "applicants": 12,
               "coverage": 0.1667,
-              "mean_cost": 0.1038
+              "mean_cost": 0.1037
             }
           },
           "coverage_gap": 0.384,
-          "cost_gap": 0.1303
+          "cost_gap": 0.1304
         },
         "has_children": {
           "groups": {
@@ -630,11 +630,11 @@
             "<25": {
               "applicants": 12,
               "coverage": 0.1667,
-              "mean_cost": 0.1038
+              "mean_cost": 0.1037
             }
           },
           "coverage_gap": 0.4275,
-          "cost_gap": 0.248
+          "cost_gap": 0.2481
         },
         "has_children": {
           "groups": {

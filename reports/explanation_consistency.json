@@ -30,15 +30,25 @@
     "PREV_APP_AVG_CREDIT"
   ],
   "overall": {
-    "lime_default": {
+    "lime_continuous": {
       "top5_overlap": 0.356,
       "top10_overlap": 0.3467,
       "spearman": 0.0215,
       "sign_agreement_top5": 0.5227,
       "surrogate_r2": 0.554,
       "locality_gap": 0.0021,
-      "seed_stability_top5": null,
-      "latency_ms": 55.569
+      "seed_stability_top5": 0.6655,
+      "latency_ms": 64.6915
+    },
+    "lime_library": {
+      "top5_overlap": 0.2253,
+      "top10_overlap": 0.114,
+      "spearman": 0.7333,
+      "sign_agreement_top5": 0.916,
+      "surrogate_r2": 0.3689,
+      "locality_gap": 0.6561,
+      "seed_stability_top5": 0.3249,
+      "latency_ms": 160.638
     },
     "lime_local": {
       "top5_overlap": 0.484,
@@ -48,11 +58,21 @@
       "surrogate_r2": 0.3209,
       "locality_gap": 0.5096,
       "seed_stability_top5": 0.8318,
-      "latency_ms": 37.1174
+      "latency_ms": 45.7334
+    },
+    "lime_scaled": {
+      "top5_overlap": 0.5627,
+      "top10_overlap": 0.5193,
+      "spearman": 0.665,
+      "sign_agreement_top5": 0.9,
+      "surrogate_r2": 0.554,
+      "locality_gap": 0.5382,
+      "seed_stability_top5": 0.7485,
+      "latency_ms": 64.6915
     }
   },
   "by_band": {
-    "lime_default": {
+    "lime_continuous": {
       "approve": {
         "top5_overlap": 0.372,
         "top10_overlap": 0.352,
@@ -60,8 +80,8 @@
         "sign_agreement_top5": 0.556,
         "surrogate_r2": 0.5555,
         "locality_gap": 0.02,
-        "seed_stability_top5": null,
-        "latency_ms": 55.345
+        "seed_stability_top5": 0.684,
+        "latency_ms": 64.4417
       },
       "reject": {
         "top5_overlap": 0.388,
@@ -70,8 +90,8 @@
         "sign_agreement_top5": 0.464,
         "surrogate_r2": 0.5539,
         "locality_gap": -0.0074,
-        "seed_stability_top5": null,
-        "latency_ms": 55.4747
+        "seed_stability_top5": 0.6421,
+        "latency_ms": 64.8077
       },
       "review": {
         "top5_overlap": 0.308,
@@ -80,8 +100,40 @@
         "sign_agreement_top5": 0.548,
         "surrogate_r2": 0.5527,
         "locality_gap": -0.0064,
-        "seed_stability_top5": null,
-        "latency_ms": 55.8875
+        "seed_stability_top5": 0.6704,
+        "latency_ms": 64.825
+      }
+    },
+    "lime_library": {
+      "approve": {
+        "top5_overlap": 0.264,
+        "top10_overlap": 0.132,
+        "spearman": 0.755,
+        "sign_agreement_top5": 0.908,
+        "surrogate_r2": 0.3691,
+        "locality_gap": 0.6674,
+        "seed_stability_top5": 0.3373,
+        "latency_ms": 156.1935
+      },
+      "reject": {
+        "top5_overlap": 0.284,
+        "top10_overlap": 0.146,
+        "spearman": 0.7183,
+        "sign_agreement_top5": 0.944,
+        "surrogate_r2": 0.4292,
+        "locality_gap": 0.5426,
+        "seed_stability_top5": 0.3813,
+        "latency_ms": 162.6939
+      },
+      "review": {
+        "top5_overlap": 0.128,
+        "top10_overlap": 0.064,
+        "spearman": 0.7265,
+        "sign_agreement_top5": 0.896,
+        "surrogate_r2": 0.3084,
+        "locality_gap": 0.7582,
+        "seed_stability_top5": 0.2561,
+        "latency_ms": 163.0266
       }
     },
     "lime_local": {
@@ -93,7 +145,7 @@
         "surrogate_r2": 0.3325,
         "locality_gap": 0.4983,
         "seed_stability_top5": 0.8651,
-        "latency_ms": 36.7885
+        "latency_ms": 45.7457
       },
       "reject": {
         "top5_overlap": 0.48,
@@ -103,7 +155,7 @@
         "surrogate_r2": 0.3895,
         "locality_gap": 0.4074,
         "seed_stability_top5": 0.8136,
-        "latency_ms": 37.252
+        "latency_ms": 46.6478
       },
       "review": {
         "top5_overlap": 0.48,
@@ -113,7 +165,39 @@
         "surrogate_r2": 0.2409,
         "locality_gap": 0.6231,
         "seed_stability_top5": 0.8167,
-        "latency_ms": 37.3117
+        "latency_ms": 44.8067
+      }
+    },
+    "lime_scaled": {
+      "approve": {
+        "top5_overlap": 0.6,
+        "top10_overlap": 0.538,
+        "spearman": 0.6917,
+        "sign_agreement_top5": 0.916,
+        "surrogate_r2": 0.5555,
+        "locality_gap": 0.5442,
+        "seed_stability_top5": 0.7416,
+        "latency_ms": 64.4417
+      },
+      "reject": {
+        "top5_overlap": 0.564,
+        "top10_overlap": 0.51,
+        "spearman": 0.6661,
+        "sign_agreement_top5": 0.928,
+        "surrogate_r2": 0.5539,
+        "locality_gap": 0.4544,
+        "seed_stability_top5": 0.7345,
+        "latency_ms": 64.8077
+      },
+      "review": {
+        "top5_overlap": 0.524,
+        "top10_overlap": 0.51,
+        "spearman": 0.6371,
+        "sign_agreement_top5": 0.856,
+        "surrogate_r2": 0.5527,
+        "locality_gap": 0.6159,
+        "seed_stability_top5": 0.7692,
+        "latency_ms": 64.825
       }
     }
   }

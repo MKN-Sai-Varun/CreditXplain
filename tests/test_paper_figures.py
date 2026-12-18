@@ -11,7 +11,8 @@ import pytest
 from src.paper_figures import Table, build_tables, load, pct, tex_escape, usable_share
 
 NEEDED = [Path("models/final_model_card.json"), Path("reports/recourse_evaluation_per_applicant.csv"),
-          Path("reports/eda/eda_summary.json"), Path("reports/age_fairness_experiment.json")]
+          Path("reports/eda/eda_summary.json"), Path("reports/age_fairness_experiment.json"),
+          Path("reports/recourse_statistics.json")]
 
 
 def test_tex_escape_and_percent():
@@ -43,17 +44,26 @@ def test_usable_share():
 def test_tables_match_their_sources():
     d = load()
     tables = {t.name: t for t in build_tables(d)}
-    assert len(tables) == 9
+    assert len(tables) == 11
 
     rec = json.loads(Path("reports/recourse_evaluation.json").read_text())["methods"]
     rr = pd.read_csv("reports/recourse_evaluation_per_applicant.csv")
     for tier in ("reject_to_review", "review_to_approve"):
         rows = {r[0]: r for r in tables[f"recourse_{tier}"].rows if r != "---"}
-        hybrid, src = rows["Hybrid (deployed)"], rec[tier]["hybrid"]
-        assert hybrid[1] == pct(usable_share(rr[(rr.tier == tier) & (rr.method == "hybrid")]))
-        assert hybrid[2] == pct(src["holds_on_all_retrained"])
-        assert hybrid[3] == pct(src["usable_and_holds_on_all"])
+        hybrid, src = rows["Hybrid (application)"], rec[tier]["hybrid"]
+        assert hybrid[1] == pct(src["coverage"])
+        assert hybrid[2] == pct(usable_share(rr[(rr.tier == tier) & (rr.method == "hybrid")]))
+        assert hybrid[3] == pct(src["holds_on_all_retrained"])
+        assert hybrid[4] == pct(src["usable_and_holds_on_all"])
         assert len(rows) == len(rec[tier])                     # every evaluated method is in the table
+
+    lime = json.loads(Path("reports/explanation_consistency.json").read_text())["overall"]
+    local = next(r for r in tables["explanations"].rows if r[0].startswith("Local LIME"))
+    assert local[2] == pct(lime["lime_local"]["top10_overlap"], 0)
+
+    stats = json.loads(Path("reports/recourse_statistics.json").read_text())
+    new = stats["confirmation"]["reject_to_review"]["shares"]["hybrid"]["usable_holds"]["share"]
+    assert tables["confirmation"].rows[0][2].startswith(f"{100 * new:.1f} [")
 
     card = json.loads(Path("models/final_model_card.json").read_text())
     final = next(r for r in tables["models"].rows if r != "---" and r[0].startswith("Final model"))

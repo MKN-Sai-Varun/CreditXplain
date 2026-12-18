@@ -1,0 +1,1622 @@
+{
+  "development": {
+    "reject_to_review": {
+      "unchanged_applicant": {
+        "better_band_on_all_models": {
+          "share": 0.01,
+          "low": 0.003407,
+          "high": 0.028983,
+          "n": 300
+        },
+        "better_band_on_any_model": {
+          "share": 0.266667,
+          "low": 0.219806,
+          "high": 0.319427,
+          "n": 300
+        }
+      },
+      "shares": {
+        "ablation_no_margin": {
+          "found": {
+            "share": 0.626667,
+            "low": 0.570655,
+            "high": 0.679475,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.1,
+            "low": 0.070948,
+            "high": 0.139166,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.132979,
+            "low": 0.09172,
+            "high": 0.188936,
+            "n": 188
+          },
+          "usable_holds": {
+            "share": 0.043333,
+            "low": 0.025496,
+            "high": 0.072717,
+            "n": 300
+          }
+        },
+        "ablation_no_plausibility": {
+          "found": {
+            "share": 0.843333,
+            "low": 0.797892,
+            "high": 0.880093,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.533333,
+            "low": 0.476815,
+            "high": 0.589009,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.205534,
+            "low": 0.160323,
+            "high": 0.259553,
+            "n": 253
+          },
+          "usable_holds": {
+            "share": 0.13,
+            "low": 0.096575,
+            "high": 0.17278,
+            "n": 300
+          }
+        },
+        "dice": {
+          "found": {
+            "share": 0.533333,
+            "low": 0.476815,
+            "high": 0.589009,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.176667,
+            "low": 0.137677,
+            "high": 0.223832,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.51875,
+            "low": 0.441802,
+            "high": 0.594819,
+            "n": 160
+          },
+          "usable_holds": {
+            "share": 0.096667,
+            "low": 0.06815,
+            "high": 0.135382,
+            "n": 300
+          }
+        },
+        "hybrid": {
+          "found": {
+            "share": 0.62,
+            "low": 0.563884,
+            "high": 0.673081,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.62,
+            "low": 0.563884,
+            "high": 0.673081,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.38172,
+            "low": 0.314966,
+            "high": 0.453262,
+            "n": 186
+          },
+          "usable_holds": {
+            "share": 0.236667,
+            "low": 0.192089,
+            "high": 0.287903,
+            "n": 300
+          }
+        },
+        "previous": {
+          "found": {
+            "share": 0.88,
+            "low": 0.838342,
+            "high": 0.912049,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.226667,
+            "low": 0.18292,
+            "high": 0.277325,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.200758,
+            "low": 0.156886,
+            "high": 0.253213,
+            "n": 264
+          },
+          "usable_holds": {
+            "share": 0.086667,
+            "low": 0.059829,
+            "high": 0.123956,
+            "n": 300
+          }
+        },
+        "proposed": {
+          "found": {
+            "share": 0.573333,
+            "low": 0.516786,
+            "high": 0.628026,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.573333,
+            "low": 0.516786,
+            "high": 0.628026,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.244186,
+            "low": 0.186032,
+            "high": 0.313517,
+            "n": 172
+          },
+          "usable_holds": {
+            "share": 0.14,
+            "low": 0.105271,
+            "high": 0.183832,
+            "n": 300
+          }
+        },
+        "proposed_ensemble": {
+          "found": {
+            "share": 0.4,
+            "low": 0.346165,
+            "high": 0.456363,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.4,
+            "low": 0.346165,
+            "high": 0.456363,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.533333,
+            "low": 0.444428,
+            "high": 0.620171,
+            "n": 120
+          },
+          "usable_holds": {
+            "share": 0.213333,
+            "low": 0.170753,
+            "high": 0.263163,
+            "n": 300
+          }
+        },
+        "proposed_ensemble_4of5": {
+          "found": {
+            "share": 0.486667,
+            "low": 0.430634,
+            "high": 0.543036,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.486667,
+            "low": 0.430634,
+            "high": 0.543036,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.356164,
+            "low": 0.28309,
+            "high": 0.436614,
+            "n": 146
+          },
+          "usable_holds": {
+            "share": 0.173333,
+            "low": 0.134701,
+            "high": 0.220226,
+            "n": 300
+          }
+        },
+        "proposed_ensemble_with_wait": {
+          "found": {
+            "share": 0.466667,
+            "low": 0.410991,
+            "high": 0.523185,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.466667,
+            "low": 0.410991,
+            "high": 0.523185,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.471429,
+            "low": 0.390611,
+            "high": 0.553772,
+            "n": 140
+          },
+          "usable_holds": {
+            "share": 0.22,
+            "low": 0.176827,
+            "high": 0.270253,
+            "n": 300
+          }
+        },
+        "proposed_margin_0p2": {
+          "found": {
+            "share": 0.483333,
+            "low": 0.427354,
+            "high": 0.539734,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.483333,
+            "low": 0.427354,
+            "high": 0.539734,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.344828,
+            "low": 0.272368,
+            "high": 0.425297,
+            "n": 145
+          },
+          "usable_holds": {
+            "share": 0.166667,
+            "low": 0.128765,
+            "high": 0.212997,
+            "n": 300
+          }
+        },
+        "proposed_with_wait": {
+          "found": {
+            "share": 0.62,
+            "low": 0.563884,
+            "high": 0.673081,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.62,
+            "low": 0.563884,
+            "high": 0.673081,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.231183,
+            "low": 0.176405,
+            "high": 0.29684,
+            "n": 186
+          },
+          "usable_holds": {
+            "share": 0.143333,
+            "low": 0.108185,
+            "high": 0.187501,
+            "n": 300
+          }
+        },
+        "random": {
+          "found": {
+            "share": 0.596667,
+            "low": 0.540271,
+            "high": 0.650618,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.596667,
+            "low": 0.540271,
+            "high": 0.650618,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.296089,
+            "low": 0.234062,
+            "high": 0.366685,
+            "n": 179
+          },
+          "usable_holds": {
+            "share": 0.176667,
+            "low": 0.137677,
+            "high": 0.223832,
+            "n": 300
+          }
+        }
+      },
+      "tests": {
+        "hybrid vs proposed_with_wait": {
+          "only_first": 29,
+          "only_second": 1,
+          "p": 5.774199962615967e-08
+        },
+        "hybrid vs random": {
+          "only_first": 25,
+          "only_second": 7,
+          "p": 0.0021024015732109547
+        },
+        "hybrid vs previous": {
+          "only_first": 45,
+          "only_second": 0,
+          "p": 5.684341886080802e-14
+        },
+        "hybrid vs dice": {
+          "only_first": 46,
+          "only_second": 4,
+          "p": 4.461782054931973e-10
+        },
+        "proposed_ensemble vs proposed": {
+          "only_first": 27,
+          "only_second": 5,
+          "p": 0.00011307420209050179
+        },
+        "proposed_ensemble vs random": {
+          "only_first": 24,
+          "only_second": 13,
+          "p": 0.09887174959294498
+        }
+      },
+      "same_applicants": {
+        "proposed_ensemble vs proposed": {
+          "n": 120,
+          "holds_first": {
+            "share": 0.533333,
+            "low": 0.444428,
+            "high": 0.620171,
+            "n": 120
+          },
+          "holds_second": {
+            "share": 0.316667,
+            "low": 0.240228,
+            "high": 0.404479,
+            "n": 120
+          },
+          "cost_first": 0.21,
+          "cost_second": 0.134,
+          "only_first": 27,
+          "only_second": 1,
+          "p": 2.1606683731079102e-07
+        },
+        "proposed_ensemble_with_wait vs proposed_with_wait": {
+          "n": 140,
+          "holds_first": {
+            "share": 0.471429,
+            "low": 0.390611,
+            "high": 0.553772,
+            "n": 140
+          },
+          "holds_second": {
+            "share": 0.271429,
+            "low": 0.204604,
+            "high": 0.350461,
+            "n": 140
+          },
+          "cost_first": 0.284,
+          "cost_second": 0.164,
+          "only_first": 29,
+          "only_second": 1,
+          "p": 5.774199962615967e-08
+        }
+      }
+    },
+    "review_to_approve": {
+      "unchanged_applicant": {
+        "better_band_on_all_models": {
+          "share": 0.01,
+          "low": 0.003407,
+          "high": 0.028983,
+          "n": 300
+        },
+        "better_band_on_any_model": {
+          "share": 0.206667,
+          "low": 0.164696,
+          "high": 0.256055,
+          "n": 300
+        }
+      },
+      "shares": {
+        "ablation_no_margin": {
+          "found": {
+            "share": 0.466667,
+            "low": 0.410991,
+            "high": 0.523185,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.08,
+            "low": 0.054347,
+            "high": 0.116273,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.078571,
+            "low": 0.044437,
+            "high": 0.135215,
+            "n": 140
+          },
+          "usable_holds": {
+            "share": 0.006667,
+            "low": 0.00183,
+            "high": 0.023978,
+            "n": 300
+          }
+        },
+        "ablation_no_plausibility": {
+          "found": {
+            "share": 0.55,
+            "low": 0.493426,
+            "high": 0.60531,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.36,
+            "low": 0.307769,
+            "high": 0.415771,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.078788,
+            "low": 0.04662,
+            "high": 0.130123,
+            "n": 165
+          },
+          "usable_holds": {
+            "share": 0.04,
+            "low": 0.023027,
+            "high": 0.068604,
+            "n": 300
+          }
+        },
+        "dice": {
+          "found": {
+            "share": 0.366667,
+            "low": 0.314142,
+            "high": 0.422563,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.1,
+            "low": 0.070948,
+            "high": 0.139166,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.263636,
+            "low": 0.190283,
+            "high": 0.352941,
+            "n": 110
+          },
+          "usable_holds": {
+            "share": 0.03,
+            "low": 0.015862,
+            "high": 0.056023,
+            "n": 300
+          }
+        },
+        "hybrid": {
+          "found": {
+            "share": 0.453333,
+            "low": 0.397945,
+            "high": 0.509902,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.453333,
+            "low": 0.397945,
+            "high": 0.509902,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.242647,
+            "low": 0.178315,
+            "high": 0.321118,
+            "n": 136
+          },
+          "usable_holds": {
+            "share": 0.11,
+            "low": 0.079405,
+            "high": 0.150456,
+            "n": 300
+          }
+        },
+        "previous": {
+          "found": {
+            "share": 0.63,
+            "low": 0.574045,
+            "high": 0.682668,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.12,
+            "low": 0.087951,
+            "high": 0.161658,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.079365,
+            "low": 0.048684,
+            "high": 0.126805,
+            "n": 189
+          },
+          "usable_holds": {
+            "share": 0.016667,
+            "low": 0.007139,
+            "high": 0.038415,
+            "n": 300
+          }
+        },
+        "proposed": {
+          "found": {
+            "share": 0.37,
+            "low": 0.317332,
+            "high": 0.425955,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.37,
+            "low": 0.317332,
+            "high": 0.425955,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.117117,
+            "low": 0.069735,
+            "high": 0.190114,
+            "n": 111
+          },
+          "usable_holds": {
+            "share": 0.043333,
+            "low": 0.025496,
+            "high": 0.072717,
+            "n": 300
+          }
+        },
+        "proposed_ensemble": {
+          "found": {
+            "share": 0.176667,
+            "low": 0.137677,
+            "high": 0.223832,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.176667,
+            "low": 0.137677,
+            "high": 0.223832,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.433962,
+            "low": 0.309504,
+            "high": 0.567346,
+            "n": 53
+          },
+          "usable_holds": {
+            "share": 0.076667,
+            "low": 0.051628,
+            "high": 0.11241,
+            "n": 300
+          }
+        },
+        "proposed_ensemble_4of5": {
+          "found": {
+            "share": 0.27,
+            "low": 0.222904,
+            "high": 0.322912,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.27,
+            "low": 0.222904,
+            "high": 0.322912,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.246914,
+            "low": 0.165903,
+            "high": 0.350843,
+            "n": 81
+          },
+          "usable_holds": {
+            "share": 0.066667,
+            "low": 0.043568,
+            "high": 0.100723,
+            "n": 300
+          }
+        },
+        "proposed_ensemble_with_wait": {
+          "found": {
+            "share": 0.256667,
+            "low": 0.210533,
+            "high": 0.308953,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.256667,
+            "low": 0.210533,
+            "high": 0.308953,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.38961,
+            "low": 0.288423,
+            "high": 0.501289,
+            "n": 77
+          },
+          "usable_holds": {
+            "share": 0.1,
+            "low": 0.070948,
+            "high": 0.139166,
+            "n": 300
+          }
+        },
+        "proposed_margin_0p2": {
+          "found": {
+            "share": 0.246667,
+            "low": 0.201294,
+            "high": 0.298445,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.246667,
+            "low": 0.201294,
+            "high": 0.298445,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.337838,
+            "low": 0.240466,
+            "high": 0.451215,
+            "n": 74
+          },
+          "usable_holds": {
+            "share": 0.083333,
+            "low": 0.057081,
+            "high": 0.120122,
+            "n": 300
+          }
+        },
+        "proposed_with_wait": {
+          "found": {
+            "share": 0.453333,
+            "low": 0.397945,
+            "high": 0.509902,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.453333,
+            "low": 0.397945,
+            "high": 0.509902,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.110294,
+            "low": 0.067988,
+            "high": 0.174011,
+            "n": 136
+          },
+          "usable_holds": {
+            "share": 0.05,
+            "low": 0.030532,
+            "high": 0.080847,
+            "n": 300
+          }
+        },
+        "random": {
+          "found": {
+            "share": 0.376667,
+            "low": 0.32372,
+            "high": 0.432732,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.376667,
+            "low": 0.32372,
+            "high": 0.432732,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.230088,
+            "low": 0.162132,
+            "high": 0.315793,
+            "n": 113
+          },
+          "usable_holds": {
+            "share": 0.086667,
+            "low": 0.059829,
+            "high": 0.123956,
+            "n": 300
+          }
+        }
+      },
+      "tests": {
+        "hybrid vs proposed_with_wait": {
+          "only_first": 18,
+          "only_second": 0,
+          "p": 7.62939453125e-06
+        },
+        "hybrid vs random": {
+          "only_first": 12,
+          "only_second": 5,
+          "p": 0.143463134765625
+        },
+        "hybrid vs previous": {
+          "only_first": 28,
+          "only_second": 0,
+          "p": 7.450580596923828e-09
+        },
+        "hybrid vs dice": {
+          "only_first": 25,
+          "only_second": 1,
+          "p": 8.046627044677734e-07
+        },
+        "proposed_ensemble vs proposed": {
+          "only_first": 13,
+          "only_second": 3,
+          "p": 0.021270751953125
+        },
+        "proposed_ensemble vs random": {
+          "only_first": 6,
+          "only_second": 9,
+          "p": 0.6072387695312499
+        }
+      },
+      "same_applicants": {
+        "proposed_ensemble vs proposed": {
+          "n": 53,
+          "holds_first": {
+            "share": 0.433962,
+            "low": 0.309504,
+            "high": 0.567346,
+            "n": 53
+          },
+          "holds_second": {
+            "share": 0.188679,
+            "low": 0.105853,
+            "high": 0.313585,
+            "n": 53
+          },
+          "cost_first": 0.249,
+          "cost_second": 0.182,
+          "only_first": 13,
+          "only_second": 0,
+          "p": 0.000244140625
+        },
+        "proposed_ensemble_with_wait vs proposed_with_wait": {
+          "n": 77,
+          "holds_first": {
+            "share": 0.38961,
+            "low": 0.288423,
+            "high": 0.501289,
+            "n": 77
+          },
+          "holds_second": {
+            "share": 0.155844,
+            "low": 0.091459,
+            "high": 0.252937,
+            "n": 77
+          },
+          "cost_first": 0.4,
+          "cost_second": 0.235,
+          "only_first": 18,
+          "only_second": 0,
+          "p": 7.62939453125e-06
+        }
+      }
+    }
+  },
+  "confirmation": {
+    "reject_to_review": {
+      "unchanged_applicant": {
+        "better_band_on_all_models": {
+          "share": 0.013333,
+          "low": 0.005197,
+          "high": 0.033776,
+          "n": 300
+        },
+        "better_band_on_any_model": {
+          "share": 0.293333,
+          "low": 0.244686,
+          "high": 0.347206,
+          "n": 300
+        }
+      },
+      "shares": {
+        "ablation_no_margin": {
+          "found": {
+            "share": 0.65,
+            "low": 0.594439,
+            "high": 0.701768,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.1,
+            "low": 0.070948,
+            "high": 0.139166,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.133333,
+            "low": 0.09264,
+            "high": 0.188194,
+            "n": 195
+          },
+          "usable_holds": {
+            "share": 0.03,
+            "low": 0.015862,
+            "high": 0.056023,
+            "n": 300
+          }
+        },
+        "ablation_no_plausibility": {
+          "found": {
+            "share": 0.853333,
+            "low": 0.808837,
+            "high": 0.888895,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.533333,
+            "low": 0.476815,
+            "high": 0.589009,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.222656,
+            "low": 0.176006,
+            "high": 0.277507,
+            "n": 256
+          },
+          "usable_holds": {
+            "share": 0.123333,
+            "low": 0.090817,
+            "high": 0.165374,
+            "n": 300
+          }
+        },
+        "dice": {
+          "found": {
+            "share": 0.526667,
+            "low": 0.470188,
+            "high": 0.582471,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.183333,
+            "low": 0.143645,
+            "high": 0.231029,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.518987,
+            "low": 0.441559,
+            "high": 0.595515,
+            "n": 158
+          },
+          "usable_holds": {
+            "share": 0.096667,
+            "low": 0.06815,
+            "high": 0.135382,
+            "n": 300
+          }
+        },
+        "hybrid": {
+          "found": {
+            "share": 0.65,
+            "low": 0.594439,
+            "high": 0.701768,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.65,
+            "low": 0.594439,
+            "high": 0.701768,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.441026,
+            "low": 0.373144,
+            "high": 0.511186,
+            "n": 195
+          },
+          "usable_holds": {
+            "share": 0.286667,
+            "low": 0.238446,
+            "high": 0.340282,
+            "n": 300
+          }
+        },
+        "previous": {
+          "found": {
+            "share": 0.89,
+            "low": 0.849544,
+            "high": 0.920595,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.2,
+            "low": 0.158657,
+            "high": 0.248929,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.191011,
+            "low": 0.148373,
+            "high": 0.242414,
+            "n": 267
+          },
+          "usable_holds": {
+            "share": 0.076667,
+            "low": 0.051628,
+            "high": 0.11241,
+            "n": 300
+          }
+        },
+        "proposed": {
+          "found": {
+            "share": 0.58,
+            "low": 0.523483,
+            "high": 0.634494,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.58,
+            "low": 0.523483,
+            "high": 0.634494,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.235632,
+            "low": 0.178708,
+            "high": 0.303977,
+            "n": 174
+          },
+          "usable_holds": {
+            "share": 0.136667,
+            "low": 0.102365,
+            "high": 0.180155,
+            "n": 300
+          }
+        },
+        "proposed_ensemble": {
+          "found": {
+            "share": 0.423333,
+            "low": 0.368739,
+            "high": 0.479867,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.423333,
+            "low": 0.368739,
+            "high": 0.479867,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.559055,
+            "low": 0.47223,
+            "high": 0.642413,
+            "n": 127
+          },
+          "usable_holds": {
+            "share": 0.236667,
+            "low": 0.192089,
+            "high": 0.287903,
+            "n": 300
+          }
+        },
+        "proposed_ensemble_4of5": {
+          "found": {
+            "share": 0.513333,
+            "low": 0.456964,
+            "high": 0.569366,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.513333,
+            "low": 0.456964,
+            "high": 0.569366,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.37013,
+            "low": 0.297899,
+            "high": 0.448682,
+            "n": 154
+          },
+          "usable_holds": {
+            "share": 0.19,
+            "low": 0.149635,
+            "high": 0.238204,
+            "n": 300
+          }
+        },
+        "proposed_ensemble_with_wait": {
+          "found": {
+            "share": 0.516667,
+            "low": 0.460266,
+            "high": 0.572646,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.516667,
+            "low": 0.460266,
+            "high": 0.572646,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.535484,
+            "low": 0.457061,
+            "high": 0.612191,
+            "n": 155
+          },
+          "usable_holds": {
+            "share": 0.276667,
+            "low": 0.229111,
+            "high": 0.32987,
+            "n": 300
+          }
+        },
+        "proposed_margin_0p2": {
+          "found": {
+            "share": 0.483333,
+            "low": 0.427354,
+            "high": 0.539734,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.483333,
+            "low": 0.427354,
+            "high": 0.539734,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.406897,
+            "low": 0.330342,
+            "high": 0.488257,
+            "n": 145
+          },
+          "usable_holds": {
+            "share": 0.196667,
+            "low": 0.155645,
+            "high": 0.245359,
+            "n": 300
+          }
+        },
+        "proposed_with_wait": {
+          "found": {
+            "share": 0.65,
+            "low": 0.594439,
+            "high": 0.701768,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.65,
+            "low": 0.594439,
+            "high": 0.701768,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.205128,
+            "low": 0.154412,
+            "high": 0.267238,
+            "n": 195
+          },
+          "usable_holds": {
+            "share": 0.133333,
+            "low": 0.099466,
+            "high": 0.176472,
+            "n": 300
+          }
+        },
+        "random": {
+          "found": {
+            "share": 0.6,
+            "low": 0.543637,
+            "high": 0.653835,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.6,
+            "low": 0.543637,
+            "high": 0.653835,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.361111,
+            "low": 0.294521,
+            "high": 0.433506,
+            "n": 180
+          },
+          "usable_holds": {
+            "share": 0.216667,
+            "low": 0.173788,
+            "high": 0.26671,
+            "n": 300
+          }
+        }
+      },
+      "tests": {
+        "hybrid vs proposed_with_wait": {
+          "only_first": 47,
+          "only_second": 1,
+          "p": 3.481659405224491e-13
+        },
+        "hybrid vs random": {
+          "only_first": 37,
+          "only_second": 16,
+          "p": 0.005486344876760141
+        },
+        "hybrid vs previous": {
+          "only_first": 66,
+          "only_second": 3,
+          "p": 1.857035033560328e-16
+        },
+        "hybrid vs dice": {
+          "only_first": 64,
+          "only_second": 7,
+          "p": 1.2596743309903347e-12
+        },
+        "proposed_ensemble vs proposed": {
+          "only_first": 39,
+          "only_second": 9,
+          "p": 1.5221826110689564e-05
+        },
+        "proposed_ensemble vs random": {
+          "only_first": 29,
+          "only_second": 23,
+          "p": 0.48845566937989204
+        }
+      },
+      "same_applicants": {
+        "proposed_ensemble vs proposed": {
+          "n": 127,
+          "holds_first": {
+            "share": 0.559055,
+            "low": 0.47223,
+            "high": 0.642413,
+            "n": 127
+          },
+          "holds_second": {
+            "share": 0.259843,
+            "low": 0.19142,
+            "high": 0.342367,
+            "n": 127
+          },
+          "cost_first": 0.227,
+          "cost_second": 0.137,
+          "only_first": 39,
+          "only_second": 1,
+          "p": 7.457856554538012e-11
+        },
+        "proposed_ensemble_with_wait vs proposed_with_wait": {
+          "n": 155,
+          "holds_first": {
+            "share": 0.535484,
+            "low": 0.457061,
+            "high": 0.612191,
+            "n": 155
+          },
+          "holds_second": {
+            "share": 0.23871,
+            "low": 0.178434,
+            "high": 0.311624,
+            "n": 155
+          },
+          "cost_first": 0.308,
+          "cost_second": 0.174,
+          "only_first": 47,
+          "only_second": 1,
+          "p": 3.481659405224491e-13
+        }
+      }
+    },
+    "review_to_approve": {
+      "unchanged_applicant": {
+        "better_band_on_all_models": {
+          "share": 0.013333,
+          "low": 0.005197,
+          "high": 0.033776,
+          "n": 300
+        },
+        "better_band_on_any_model": {
+          "share": 0.163333,
+          "low": 0.125806,
+          "high": 0.209373,
+          "n": 300
+        }
+      },
+      "shares": {
+        "ablation_no_margin": {
+          "found": {
+            "share": 0.34,
+            "low": 0.28872,
+            "high": 0.395326,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.04,
+            "low": 0.023027,
+            "high": 0.068604,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.078431,
+            "low": 0.040277,
+            "high": 0.147187,
+            "n": 102
+          },
+          "usable_holds": {
+            "share": 0.003333,
+            "low": 0.000589,
+            "high": 0.018637,
+            "n": 300
+          }
+        },
+        "ablation_no_plausibility": {
+          "found": {
+            "share": 0.433333,
+            "low": 0.378451,
+            "high": 0.489901,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.263333,
+            "low": 0.216712,
+            "high": 0.31594,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.107692,
+            "low": 0.065241,
+            "high": 0.172663,
+            "n": 130
+          },
+          "usable_holds": {
+            "share": 0.04,
+            "low": 0.023027,
+            "high": 0.068604,
+            "n": 300
+          }
+        },
+        "dice": {
+          "found": {
+            "share": 0.263333,
+            "low": 0.216712,
+            "high": 0.31594,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.066667,
+            "low": 0.043568,
+            "high": 0.100723,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.240506,
+            "low": 0.159722,
+            "high": 0.345357,
+            "n": 79
+          },
+          "usable_holds": {
+            "share": 0.023333,
+            "low": 0.011348,
+            "high": 0.047372,
+            "n": 300
+          }
+        },
+        "hybrid": {
+          "found": {
+            "share": 0.34,
+            "low": 0.28872,
+            "high": 0.395326,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.34,
+            "low": 0.28872,
+            "high": 0.395326,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.27451,
+            "low": 0.197282,
+            "high": 0.368106,
+            "n": 102
+          },
+          "usable_holds": {
+            "share": 0.093333,
+            "low": 0.065364,
+            "high": 0.131585,
+            "n": 300
+          }
+        },
+        "previous": {
+          "found": {
+            "share": 0.57,
+            "low": 0.513441,
+            "high": 0.624789,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.096667,
+            "low": 0.06815,
+            "high": 0.135382,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.093567,
+            "low": 0.058416,
+            "high": 0.146578,
+            "n": 171
+          },
+          "usable_holds": {
+            "share": 0.016667,
+            "low": 0.007139,
+            "high": 0.038415,
+            "n": 300
+          }
+        },
+        "proposed": {
+          "found": {
+            "share": 0.273333,
+            "low": 0.226006,
+            "high": 0.326393,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.273333,
+            "low": 0.226006,
+            "high": 0.326393,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.158537,
+            "low": 0.095056,
+            "high": 0.252579,
+            "n": 82
+          },
+          "usable_holds": {
+            "share": 0.043333,
+            "low": 0.025496,
+            "high": 0.072717,
+            "n": 300
+          }
+        },
+        "proposed_ensemble": {
+          "found": {
+            "share": 0.136667,
+            "low": 0.102365,
+            "high": 0.180155,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.136667,
+            "low": 0.102365,
+            "high": 0.180155,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.390244,
+            "low": 0.256561,
+            "high": 0.542731,
+            "n": 41
+          },
+          "usable_holds": {
+            "share": 0.053333,
+            "low": 0.033092,
+            "high": 0.084869,
+            "n": 300
+          }
+        },
+        "proposed_ensemble_4of5": {
+          "found": {
+            "share": 0.206667,
+            "low": 0.164696,
+            "high": 0.256055,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.206667,
+            "low": 0.164696,
+            "high": 0.256055,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.258065,
+            "low": 0.165549,
+            "high": 0.378811,
+            "n": 62
+          },
+          "usable_holds": {
+            "share": 0.053333,
+            "low": 0.033092,
+            "high": 0.084869,
+            "n": 300
+          }
+        },
+        "proposed_ensemble_with_wait": {
+          "found": {
+            "share": 0.203333,
+            "low": 0.161674,
+            "high": 0.252494,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.203333,
+            "low": 0.161674,
+            "high": 0.252494,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.377049,
+            "low": 0.266145,
+            "high": 0.502521,
+            "n": 61
+          },
+          "usable_holds": {
+            "share": 0.076667,
+            "low": 0.051628,
+            "high": 0.11241,
+            "n": 300
+          }
+        },
+        "proposed_margin_0p2": {
+          "found": {
+            "share": 0.21,
+            "low": 0.167722,
+            "high": 0.259611,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.21,
+            "low": 0.167722,
+            "high": 0.259611,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.253968,
+            "low": 0.162804,
+            "high": 0.373412,
+            "n": 63
+          },
+          "usable_holds": {
+            "share": 0.053333,
+            "low": 0.033092,
+            "high": 0.084869,
+            "n": 300
+          }
+        },
+        "proposed_with_wait": {
+          "found": {
+            "share": 0.34,
+            "low": 0.28872,
+            "high": 0.395326,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.34,
+            "low": 0.28872,
+            "high": 0.395326,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.186275,
+            "low": 0.122621,
+            "high": 0.272701,
+            "n": 102
+          },
+          "usable_holds": {
+            "share": 0.063333,
+            "low": 0.040917,
+            "high": 0.096791,
+            "n": 300
+          }
+        },
+        "random": {
+          "found": {
+            "share": 0.296667,
+            "low": 0.247811,
+            "high": 0.350663,
+            "n": 300
+          },
+          "usable": {
+            "share": 0.296667,
+            "low": 0.247811,
+            "high": 0.350663,
+            "n": 300
+          },
+          "holds_of_found": {
+            "share": 0.258427,
+            "low": 0.178815,
+            "high": 0.358029,
+            "n": 89
+          },
+          "usable_holds": {
+            "share": 0.076667,
+            "low": 0.051628,
+            "high": 0.11241,
+            "n": 300
+          }
+        }
+      },
+      "tests": {
+        "hybrid vs proposed_with_wait": {
+          "only_first": 10,
+          "only_second": 1,
+          "p": 0.01171875
+        },
+        "hybrid vs random": {
+          "only_first": 14,
+          "only_second": 9,
+          "p": 0.4048728942871094
+        },
+        "hybrid vs previous": {
+          "only_first": 23,
+          "only_second": 0,
+          "p": 2.384185791015625e-07
+        },
+        "hybrid vs dice": {
+          "only_first": 22,
+          "only_second": 1,
+          "p": 5.7220458984375e-06
+        },
+        "proposed_ensemble vs proposed": {
+          "only_first": 8,
+          "only_second": 5,
+          "p": 0.5810546875
+        },
+        "proposed_ensemble vs random": {
+          "only_first": 6,
+          "only_second": 13,
+          "p": 0.1670684814453125
+        }
+      },
+      "same_applicants": {
+        "proposed_ensemble vs proposed": {
+          "n": 41,
+          "holds_first": {
+            "share": 0.390244,
+            "low": 0.256561,
+            "high": 0.542731,
+            "n": 41
+          },
+          "holds_second": {
+            "share": 0.219512,
+            "low": 0.120032,
+            "high": 0.36705,
+            "n": 41
+          },
+          "cost_first": 0.241,
+          "cost_second": 0.162,
+          "only_first": 8,
+          "only_second": 1,
+          "p": 0.0390625
+        },
+        "proposed_ensemble_with_wait vs proposed_with_wait": {
+          "n": 61,
+          "holds_first": {
+            "share": 0.377049,
+            "low": 0.266145,
+            "high": 0.502521,
+            "n": 61
+          },
+          "holds_second": {
+            "share": 0.229508,
+            "low": 0.141932,
+            "high": 0.349134,
+            "n": 61
+          },
+          "cost_first": 0.392,
+          "cost_second": 0.228,
+          "only_first": 10,
+          "only_second": 1,
+          "p": 0.01171875
+        }
+      }
+    }
+  }
+}

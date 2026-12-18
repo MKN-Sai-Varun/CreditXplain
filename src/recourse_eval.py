@@ -9,7 +9,7 @@ Methods (all but proposed_with_wait limited to the same three loan levers and bo
               same margin and plausibility rules
   dice      - DiCE (random method) on the same levers, scored through the
               same FE v2 path, with DiCE's binary post-hoc sparsity search;
-              run on a subset (--dice N)
+              --dice N limits it to the first N applicants per tier
   ablation_no_margin, ablation_no_plausibility - proposed with one rule switched off
   proposed_margin_0p2 - proposed with a 0.2 log-odds margin (margin sensitivity)
   proposed_ensemble, proposed_ensemble_4of5 - proposed (loan levers) whose options
@@ -34,7 +34,11 @@ Reported per method and tier: coverage, cost (proximity), levers changed
 Also reports recourse coverage and cost by age band and by children, for the
 proposed method (burden of recourse across groups).
 
-Run: python3 -m src.recourse_eval [--n 300] [--dice 20] [--methods dice] [--robustness]
+Run: python3 -m src.recourse_eval [--n 300] [--dice 300] [--methods dice] [--robustness] [--confirm]
+
+--confirm repeats the evaluation on new applicants: it leaves out the ones drawn
+by the default run, on which the engine was developed, and writes to
+reports/recourse_confirmation*.
 
 --methods runs only the listed methods and merges their rows into the existing
 per-applicant file, so DiCE can be added without re-running the rest.
@@ -317,13 +321,19 @@ def save(rows, methods, plaus):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=300, help="applicants per tier")
-    ap.add_argument("--dice", type=int, default=20, help="applicants per tier for DiCE")
+    ap.add_argument("--dice", type=int, default=300, help="applicants per tier for DiCE")
     ap.add_argument("--methods", default=",".join(METHODS),
                     help=f"comma-separated subset of {METHODS}")
     ap.add_argument("--threads", type=int, default=2, help="CPU threads for the model")
     ap.add_argument("--robustness", action="store_true",
                     help="also check options on the bootstrap models (python3 -m src.train_bootstrap_models)")
+    ap.add_argument("--confirm", action="store_true",
+                    help="evaluate on new applicants, not those of the default run")
     args = ap.parse_args()
+    if args.confirm:
+        global PER_APPLICANT, SUMMARY
+        PER_APPLICANT = Path("reports/recourse_confirmation_per_applicant.csv")
+        SUMMARY = Path("reports/recourse_confirmation.json")
     methods = [m.strip() for m in args.methods.split(",") if m.strip()]
     unknown = set(methods) - set(METHODS)
     if unknown:
@@ -365,6 +375,10 @@ def main():
     search_rng = np.random.default_rng(7)
     picks = {band: pick_rng.choice(np.where(bands == band)[0], args.n, replace=False)
              for band in ("reject", "review")}
+    if args.confirm:
+        new_rng = np.random.default_rng(2026)
+        picks = {band: new_rng.choice(np.setdiff1d(np.where(bands == band)[0], old), args.n, replace=False)
+                 for band, old in picks.items()}
 
     rows = []
     limit = threadpool_limits(limits=args.threads)
@@ -421,7 +435,7 @@ def main():
                 done = n_done + 1
                 if done % 10 == 0:
                     save(rows, methods, plaus)
-                if done % 50 == 0 or ("dice" in methods and done <= args.dice):
+                if done % 50 == 0:
                     print(f"  {tier}: {done}/{args.n}", flush=True)
                 if methods == ["dice"] and done >= args.dice:
                     break

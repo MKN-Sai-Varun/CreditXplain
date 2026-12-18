@@ -21,7 +21,7 @@ REPORTS = ROOT / "reports"
 OUT = REPORTS / "paper"
 
 METHOD_NAMES = {
-    "hybrid": "Hybrid (deployed)",
+    "hybrid": "Hybrid (application)",
     "proposed_with_wait": "Proposed, with waiting",
     "proposed": "Proposed, loan levers only",
     "proposed_ensemble": "Ensemble-robust, 5 of 5",
@@ -32,7 +32,13 @@ METHOD_NAMES = {
     "ablation_no_plausibility": "Ablation: no plausibility",
     "random": "Random search",
     "previous": "Baseline engine",
-    "dice": "DiCE (20 applicants)",
+    "dice": "DiCE",
+}
+LIME_NAMES = {
+    "lime_continuous": "No discretization, raw weights",
+    "lime_scaled": "No discretization, contributions",
+    "lime_library": "Library default",
+    "lime_local": "Local LIME (proposed)",
 }
 METHOD_ORDER = list(METHOD_NAMES)
 TIERS = {"reject_to_review": "Reject to Review", "review_to_approve": "Review to Approve"}
@@ -58,6 +64,7 @@ def load(reports=REPORTS, card=ROOT / "models" / "final_model_card.json"):
         "explanations": j("explanation_consistency.json"),
         "recourse": j("recourse_evaluation.json"),
         "recourse_rows": pd.read_csv(reports / "recourse_evaluation_per_applicant.csv"),
+        "statistics": j("recourse_statistics.json"),
         "latency": j("system_latency.json"),
         "time_cost": j("time_cost_sensitivity.json"),
         "understandability": j("understandability.json"),
@@ -77,6 +84,10 @@ def usable_share(rows):
 
 def pct(x, digits=1):
     return "--" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{100 * x:.{digits}f}\\%"
+
+
+def p_value(p):
+    return "$<$0.001" if p < 0.001 else f"{p:.3f}"
 
 
 def num(x, digits=3):
@@ -169,20 +180,23 @@ def build_tables(d):
         for band, rule in (("approve", f"$p < {card['approve_threshold']:.4f}$"),
                            ("review", "between"),
                            ("reject", f"$p \\geq {card['reject_threshold']:.4f}$"))],
-        align="llrrr", note="Cutoffs chosen on the validation set (src/decision.py)."))
+        align="llrrr", note="Cutoffs chosen on the validation set."))
 
     e = d["explanations"]
     rows = []
-    for label, key in (("Whole-model LIME", "lime_default"), ("Local LIME (proposed)", "lime_local")):
+    for key, label in LIME_NAMES.items():
         o = e["overall"][key]
-        rows.append([label, num(o["spearman"], 2), pct(o["top5_overlap"], 0), pct(o["sign_agreement_top5"], 0),
-                     num(o["locality_gap"], 2), num(o.get("seed_stability_top5", float("nan")), 2)])
-    t.append(Table("explanations", "Agreement of LIME With SHAP", ["Set-up", "Spearman", "Top-5 overlap",
-                                                                   "Sign agreement", "Locality gap", "Seed stability"],
+        rows.append([label, pct(o["top5_overlap"], 0), pct(o["top10_overlap"], 0), num(o.get("seed_stability_top5"), 2),
+                     num(o["spearman"], 2), pct(o["sign_agreement_top5"], 0), num(o["locality_gap"], 2)])
+    t.append(Table("explanations", "Agreement of LIME With SHAP",
+                   ["Set-up", "Top-5 overlap", "Top-10 overlap", "Seed stability", "Spearman", "Sign agreement",
+                    "Locality gap"],
                    rows, wide=True, note=f"{e['applicants']} test applicants ({e['per_band']} per band), "
-                                         f"{e['seeds']} seeds. Spearman on SHAP's top 25 features. Locality gap: rank "
+                                         f"first of {e['seeds']} seeds. Seed stability: overlap (Jaccard) of the "
+                                         "top five features between seeds. Spearman on SHAP's top 25 features; sign "
+                                         "agreement on its top five. Locality gap: rank "
                                          "correlation with the applicant's own SHAP values minus that with another "
-                                         "applicant's. Seed stability: top-5 overlap across seeds."))
+                                         "applicant's."))
 
     rr = d["recourse_rows"]
     for tier, label in TIERS.items():
@@ -192,15 +206,41 @@ def build_tables(d):
             if m not in s:
                 continue
             r = s[m]
-            rows.append([METHOD_NAMES[m], pct(usable_share(rr[(rr.tier == tier) & (rr.method == m)])),
+            rows.append([METHOD_NAMES[m], pct(r["coverage"]), pct(usable_share(rr[(rr.tier == tier) & (rr.method == m)])),
                          pct(r.get("holds_on_all_retrained")), pct(r.get("usable_and_holds_on_all")),
                          num(r.get("mean_cost"), 3), num(r.get("mean_levers"), 2), num(r.get("latency_ms_mean"), 0)])
         t.append(Table(f"recourse_{tier}", f"Recourse Evaluation, {label}",
-                       ["Method", "Usable", "Holds on retrained", "Usable and holds", "Mean change", "Levers",
+                       ["Method", "Found", "Usable", "Holds", "Usable and holds", "Mean change", "Levers",
                         "ms"], rows, wide=True,
-                       note="Usable: found, plausible and clears the safety margin (share of applicants). Holds on "
-                            "retrained: share of found options that reach the promised band on all 5 held-out "
-                            "bootstrap models. 300 applicants per method, DiCE 20."))
+                       note="Found, usable (plausible and past the safety margin), and usable and holds: share of the "
+                            "300 applicants. Holds: share of the options found that reach the promised band on all "
+                            "five held-out retrained models. Only the hybrid and the rows marked ``with waiting'' "
+                            "use the waiting lever."))
+
+    st = d["statistics"]
+    ci = lambda x: f"{100 * x['share']:.1f} [{100 * x['low']:.1f}, {100 * x['high']:.1f}]"
+    rows = [[METHOD_NAMES[m]] + [ci(st[sample][tier]["shares"][m]["usable_holds"])
+                                 for tier in TIERS for sample in ("development", "confirmation")]
+            for m in ("hybrid", "proposed_ensemble_with_wait", "proposed_with_wait", "proposed_ensemble", "proposed",
+                      "random", "dice", "previous")]
+    t.append(Table("confirmation", "Applicants Given an Option That Is Usable and Holds (\\%), Original and New Applicants",
+                   ["Method", "Reject, original", "Reject, new", "Review, original", "Review, new"], rows, wide=True,
+                   note="Reject: Reject to Review. Review: Review to Approve. 300 applicants per column, no overlap between original and new. 95\\% Wilson intervals in "
+                        "brackets."))
+
+    rows = []
+    for pair, levers in (("proposed_ensemble vs proposed", "Loan levers"),
+                         ("proposed_ensemble_with_wait vs proposed_with_wait", "With waiting")):
+        for tier, label in TIERS.items():
+            for sample, name in (("development", "original"), ("confirmation", "new")):
+                x = st[sample][tier]["same_applicants"][pair]
+                rows.append([levers, label, name, str(x["n"]), pct(x["holds_second"]["share"]), pct(x["holds_first"]["share"]),
+                             p_value(x["p"]), num(x["cost_second"], 3), num(x["cost_first"], 3)])
+        rows.append("---")
+    t.append(Table("same_applicants", "Standard and Ensemble-Robust Options for the Same Applicants",
+                   ["Levers", "Tier", "Sample", "n", "Standard holds", "Robust holds", "p", "Standard change",
+                    "Robust change"], rows[:-1], wide=True, align="lllrrrrrr",
+                   note="Only applicants for whom both searches found an option. p: exact McNemar test."))
 
     lat = d["latency"]
     stage_names = {"score": "Scoring", "shap": "SHAP", "lime": "Local LIME", "recourse": "Recourse (hybrid)",
@@ -239,8 +279,8 @@ def build_tables(d):
                    [[labels[k], num(x["test_roc_auc"], 4), pct(x["approve_rate"]), pct(x["default_rate_among_approved"], 2),
                      num(x["demographic_parity_difference"], 3), num(x["equal_opportunity_difference"], 3)]
                     for k, x in v.items()], wide=True,
-                   note="Run before cleaning statistics were restricted to training rows (Phase 5.6b); the current "
-                        "model's audit gives DPD " + num(float(d["fairness_summary"].set_index("demographic")
+                   note="Run before the cleaning statistics were restricted to the training rows; the audit of the "
+                        "current model gives an age DPD of " + num(float(d["fairness_summary"].set_index("demographic")
                                                               .loc["age_band", "demographic_parity_diff"]), 3) + "."))
     return t
 
@@ -317,16 +357,16 @@ def fig_architecture(plt):
 
 
 def fig_recourse(plt, d):
-    methods = ["hybrid", "proposed_with_wait", "proposed", "proposed_ensemble", "random", "previous"]
+    methods = ["hybrid", "proposed_with_wait", "proposed", "proposed_ensemble", "random", "dice", "previous"]
     rr = d["recourse_rows"]
-    fig, axes = plt.subplots(1, 2, figsize=(PAGE_IN, 2.4), sharey=True, layout="constrained")
+    fig, axes = plt.subplots(1, 2, figsize=(PAGE_IN, 2.7), sharey=True, layout="constrained")
     for ax, (tier, label) in zip(axes, TIERS.items()):
         s = d["recourse"]["methods"][tier]
         y = np.arange(len(methods))[::-1]
         usable = [usable_share(rr[(rr.tier == tier) & (rr.method == m)]) * 100 for m in methods]
         holds = [s[m]["usable_and_holds_on_all"] * 100 for m in methods]
         ax.barh(y + 0.19, usable, height=0.36, color=BLUE, label="Usable option")
-        ax.barh(y - 0.19, holds, height=0.36, color=ORANGE, label="Usable and survives retraining")
+        ax.barh(y - 0.19, holds, height=0.36, color=ORANGE, label="Usable and holds on all five models")
         for yy, u, h in zip(y, usable, holds):
             ax.text(u + 0.8, yy + 0.19, f"{u:.0f}", va="center", fontsize=6.5, color=MUTED)
             ax.text(h + 0.8, yy - 0.19, f"{h:.0f}", va="center", fontsize=6.5, color=MUTED)
@@ -335,13 +375,13 @@ def fig_recourse(plt, d):
         ax.set_xlabel("Applicants (%)")
         ax.set_xlim(0, 80)
         _clean(ax, "x")
-    axes[0].legend(loc="lower right", frameon=False)
+    axes[1].legend(loc="lower right", frameon=False)
     _save(fig, "fig2_recourse")
     plt.close(fig)
 
 
 def fig_robustness(plt, d):
-    methods = ["previous", "proposed", "random", "proposed_ensemble", "hybrid"]
+    methods = ["previous", "proposed", "random", "dice", "proposed_ensemble", "hybrid"]
     rr = d["recourse_rows"]
     x = rr[(rr.tier == "reject_to_review") & rr.found.astype(bool) & rr.holds_own.notna()]
     fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.9), layout="constrained")
@@ -369,13 +409,14 @@ def fig_explanations(plt, d):
     e = d["explanations"]["by_band"]
     bands = ["approve", "review", "reject"]
     fig, axes = plt.subplots(1, 2, figsize=(PAGE_IN, 2.0), layout="constrained")
-    for ax, (metric, label) in zip(axes, (("spearman", "Rank correlation with SHAP"),
-                                          ("sign_agreement_top5", "Sign agreement on SHAP's top 5"))):
+    for ax, (metric, label) in zip(axes, (("top10_overlap", "Overlap with SHAP's top 10 features"),
+                                          ("spearman", "Rank correlation with SHAP"))):
         xs = np.arange(len(bands))
-        for off, key, color, name in ((-0.18, "lime_default", ORANGE, "Whole-model LIME"),
-                                      (0.18, "lime_local", BLUE, "Local LIME")):
+        for off, key, color, name in ((-0.26, "lime_continuous", ORANGE, "No discretization, raw weights"),
+                                      (0.0, "lime_library", AQUA, "Library default"),
+                                      (0.26, "lime_local", BLUE, "Local LIME")):
             vals = [e[key][b][metric] for b in bands]
-            ax.bar(xs + off, vals, width=0.34, color=color, label=name)
+            ax.bar(xs + off, vals, width=0.24, color=color, label=name)
         ax.axhline(0, color=MUTED, linewidth=0.6)
         ax.set_xticks(xs, [b.capitalize() for b in bands])
         ax.set_title(label, loc="left")
@@ -435,7 +476,9 @@ def numbers(d):
         "reject_from": round(d["card"]["reject_threshold"], 4),
         "bootstrap_auc_mean": round(d["bootstrap"]["test_roc_auc_mean"], 4),
         "lime_local_spearman": d["explanations"]["overall"]["lime_local"]["spearman"],
-        "lime_default_spearman": d["explanations"]["overall"]["lime_default"]["spearman"],
+        "lime_library_spearman": d["explanations"]["overall"]["lime_library"]["spearman"],
+        "lime_local_top10": d["explanations"]["overall"]["lime_local"]["top10_overlap"],
+        "lime_library_top10": d["explanations"]["overall"]["lime_library"]["top10_overlap"],
         "age_dpd": round(float(d["fairness_summary"].set_index("demographic").loc["age_band", "demographic_parity_diff"]), 4),
         "full_path_ms_mean": d["latency"]["api"]["total"]["mean_ms"],
         "full_path_ms_p95": d["latency"]["api"]["total"]["p95_ms"],
