@@ -2,8 +2,8 @@
 \caption{Applicants Given an Option That Is Usable and Holds (\%), Original and New Applicants}
 \label{tab:confirmation}
 \centering
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrr}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \hline
 \textbf{Method} & \textbf{Reject, original} & \textbf{Reject, new} & \textbf{Review, original} & \textbf{Review, new} \\
 \hline
@@ -16,6 +16,6 @@ Random search & 17.7 [13.8, 22.4] & 21.7 [17.4, 26.7] & 8.7 [6.0, 12.4] & 7.7 [5
 DiCE & 9.7 [6.8, 13.5] & 9.7 [6.8, 13.5] & 3.0 [1.6, 5.6] & 2.3 [1.1, 4.7] \\
 Baseline engine & 8.7 [6.0, 12.4] & 7.7 [5.2, 11.2] & 1.7 [0.7, 3.8] & 1.7 [0.7, 3.8] \\
 \hline
-\multicolumn{5}{p{0.95\linewidth}}{\footnotesize Reject: Reject to Review. Review: Review to Approve. 300 applicants per column, no overlap between original and new. 95\% Wilson intervals in brackets.} \\
-\end{tabular}
+\end{tabular*}
+\par\vspace{2pt}\parbox{\linewidth}{\footnotesize Reject: Reject to Review. Review: Review to Approve. 300 applicants per column, no overlap between original and new. 95\% Wilson intervals in brackets.}
 \end{table*}

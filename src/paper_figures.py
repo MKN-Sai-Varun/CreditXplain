@@ -47,7 +47,7 @@ AGE_ORDER = ["<25", "25-35", "35-45", "45-55", "55+"]
 # categorical slots 1-5 of the reference palette, in fixed order
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
-COLUMN_IN, PAGE_IN = 3.5, 7.16          # IEEE column and page widths
+COLUMN_IN, PAGE_IN = 3.5, 6.95          # single-column figures; text width of the IEEE Access page
 
 
 # ---------------------------------------------------------------- loading
@@ -58,6 +58,7 @@ def load(reports=REPORTS, card=ROOT / "models" / "final_model_card.json"):
         "card": json.loads(Path(card).read_text()),
         "eda": j("eda/eda_summary.json"),
         "baselines": pd.read_csv(reports / "baseline_model_comparison.csv", index_col=0),
+        "final_metrics": j("final_model_metrics.json"),
         "bands": pd.read_csv(reports / "final_model_bands.csv"),
         "gender": pd.read_csv(reports / "gender_ablation.csv"),
         "bootstrap": j("bootstrap_models.json"),
@@ -113,18 +114,18 @@ class Table:
     def tex(self):
         env = "table*" if self.wide else "table"
         lines = [f"\\begin{{{env}}}[t]", f"\\caption{{{self.caption}}}", f"\\label{{tab:{self.name}}}",
-                 "\\centering", "\\setlength{\\tabcolsep}{4pt}", f"\\begin{{tabular}}{{{self.align}}}", "\\hline",
+                 "\\centering", "\\setlength{\\tabcolsep}{3pt}",
+                 f"\\begin{{tabular*}}{{\\linewidth}}{{@{{\\extracolsep{{\\fill}}}}{self.align}@{{}}}}", "\\hline",
                  " & ".join(f"\\textbf{{{tex_escape(h)}}}" for h in self.header) + " \\\\", "\\hline"]
         for r in self.rows:
             if r == "---":
                 lines.append("\\hline")
             else:
                 lines.append(" & ".join(tex_escape(c) for c in r) + " \\\\")
-        lines.append("\\hline")
-        if self.note:
-            lines.append(f"\\multicolumn{{{len(self.header)}}}{{p{{{'0.95' if self.wide else '0.92'}\\linewidth}}}}"
-                         f"{{\\footnotesize {self.note}}} \\\\")
-        lines += ["\\end{tabular}", f"\\end{{{env}}}", ""]
+        lines += ["\\hline", "\\end{tabular*}"]
+        if self.note:      # below the table: inside it, the note would stretch the last column
+            lines.append(f"\\par\\vspace{{2pt}}\\parbox{{\\linewidth}}{{\\footnotesize {self.note}}}")
+        lines += [f"\\end{{{env}}}", ""]
         return "\n".join(lines)
 
     def md(self):
@@ -148,10 +149,10 @@ def build_tables(d):
     t = []
     eda, card = d["eda"], d["card"]
     t.append(Table("dataset", "Dataset and Evaluation Split", ["Property", "Value"], [
-        ["Applicants (Home Credit, application table)", f"{eda['rows']:,}"],
+        ["Applicants (application table)", f"{eda['rows']:,}"],
         ["Columns as received", f"{eda['columns']}"],
         ["Default rate", pct(eda["default_rate"], 2)],
-        ["Columns missing for more than half of applicants", f"{eda['missing']['columns_over_50pct']}"],
+        ["Columns more than half empty", f"{eda['missing']['columns_over_50pct']}"],
         ["Training / validation / test applicants",
          f"{card['training_samples']:,} / {card['validation_samples']:,} / {card['test_samples']:,}"],
         ["Engineered features used by the model", f"{len(card['features_used'])}"],
@@ -164,10 +165,13 @@ def build_tables(d):
              "xgboost": "XGBoost", "lightgbm": "LightGBM"}
     rows = [[names[m], num(b.loc[m, "roc_auc"]), num(b.loc[m, "thresh_precision"]),
              num(b.loc[m, "thresh_recall"]), num(b.loc[m, "thresh_f1"])] for m in names]
-    rows += ["---", [f"Final model (LightGBM, {len(card['features_used'])} features)", num(card["test_roc_auc"]), "--", "--", "--"]]
+    rows += ["---", [f"Final model ({len(card['features_used'])} features)", num(card["test_roc_auc"]),
+                     num(d["final_metrics"]["thresh_precision"]), num(d["final_metrics"]["thresh_recall"]),
+                     num(d["final_metrics"]["thresh_f1"])]]
     t.append(Table("models", "Baselines and Final Model on the Test Set",
                    ["Model", "ROC-AUC", "Precision", "Recall", "F1"], rows,
-                   note="Baselines: SMOTE on training data, metrics at each model's F1-optimal threshold. "
+                   note="Baselines: SMOTE on training data. Final model: LightGBM without resampling. Precision, "
+                        "recall and F1 at the threshold with each model's best F1 on the test set. "
                         f"Final model PR-AUC {card['test_pr_auc']:.4f}; gender excluded "
                         f"(cost {d['gender']['test_roc_auc'].iloc[1] - d['gender']['test_roc_auc'].iloc[0]:.4f} ROC-AUC). "
                         f"Ten bootstrap-retrained models: {d['bootstrap']['test_roc_auc_mean']:.4f} $\\pm$ "
@@ -309,7 +313,7 @@ def _clean(ax, grid="y"):
 
 def _save(fig, name):
     (OUT / "figures").mkdir(parents=True, exist_ok=True)
-    # no tight cropping: the PDF keeps its exact width (3.5 or 7.16 in), which the IEEE Access class uses as the figure size
+    # no tight cropping: the PDF keeps its exact width (3.5 or 6.95 in), which the IEEE Access class uses as the figure size
     fig.savefig(OUT / "figures" / f"{name}.pdf", metadata={"CreationDate": None})  # no timestamp: reproducible
     fig.savefig(OUT / "figures" / f"{name}.png", dpi=300)
 

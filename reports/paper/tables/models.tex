@@ -2,8 +2,8 @@
 \caption{Baselines and Final Model on the Test Set}
 \label{tab:models}
 \centering
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrr}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \hline
 \textbf{Model} & \textbf{ROC-AUC} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\
 \hline
@@ -12,8 +12,8 @@ Random forest & 0.701 & 0.184 & 0.394 & 0.251 \\
 XGBoost & 0.748 & 0.225 & 0.428 & 0.295 \\
 LightGBM & 0.747 & 0.229 & 0.424 & 0.297 \\
 \hline
-Final model (LightGBM, 300 features) & 0.767 & -- & -- & -- \\
+Final model (300 features) & 0.767 & 0.259 & 0.412 & 0.318 \\
 \hline
-\multicolumn{5}{p{0.92\linewidth}}{\footnotesize Baselines: SMOTE on training data, metrics at each model's F1-optimal threshold. Final model PR-AUC 0.2549; gender excluded (cost 0.0015 ROC-AUC). Ten bootstrap-retrained models: 0.7609 $\pm$ 0.0009.} \\
-\end{tabular}
+\end{tabular*}
+\par\vspace{2pt}\parbox{\linewidth}{\footnotesize Baselines: SMOTE on training data. Final model: LightGBM without resampling. Precision, recall and F1 at the threshold with each model's best F1 on the test set. Final model PR-AUC 0.2549; gender excluded (cost 0.0015 ROC-AUC). Ten bootstrap-retrained models: 0.7609 $\pm$ 0.0009.}
 \end{table}

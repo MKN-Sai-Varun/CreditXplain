@@ -24,7 +24,8 @@ subsampling of 0.8, and L1 and L2 regularization of 0.5 and 1.0, with up to 2{,}
 after 150 rounds without improvement on the validation set. No resampling is applied; the three-band router handles the
 imbalance through its cutoffs. As baselines, and to compare with the base paper, we train logistic regression (on standardized features), random
 forest (200 trees), XGBoost and LightGBM with library defaults otherwise, on SMOTE-balanced training data~\cite{chawla2002smote}, and report
-ROC-AUC and the precision, recall and F1 score at each model's F1-optimal threshold. Models are implemented with
+ROC-AUC and the precision, recall and F1 score at the threshold with each model's best F1 score on the test set. This
+threshold is used only for this comparison; the router uses cutoffs chosen on the validation set. Models are implemented with
 LightGBM~\cite{ke2017lightgbm} and scikit-learn~\cite{pedregosa2011sklearn}.
 
 \subsection{Explanation Agreement}

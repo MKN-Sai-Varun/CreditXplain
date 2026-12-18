@@ -2,8 +2,8 @@
 \caption{Recourse Evaluation, Review to Approve}
 \label{tab:recourse_review_to_approve}
 \centering
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrrrrr}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \hline
 \textbf{Method} & \textbf{Found} & \textbf{Usable} & \textbf{Holds} & \textbf{Usable and holds} & \textbf{Mean change} & \textbf{Levers} & \textbf{ms} \\
 \hline
@@ -20,6 +20,6 @@ Random search & 37.7\% & 37.7\% & 23.0\% & 8.7\% & 0.309 & 3.00 & 19 \\
 Baseline engine & 63.0\% & 12.0\% & 7.9\% & 1.7\% & 0.277 & 1.54 & 15 \\
 DiCE & 36.7\% & 10.0\% & 26.4\% & 3.0\% & 0.433 & 1.83 & 160 \\
 \hline
-\multicolumn{8}{p{0.95\linewidth}}{\footnotesize Found, usable (plausible and past the safety margin), and usable and holds: share of the 300 applicants. Holds: share of the options found that reach the promised band on all five held-out retrained models. Only the hybrid and the rows marked ``with waiting'' use the waiting lever.} \\
-\end{tabular}
+\end{tabular*}
+\par\vspace{2pt}\parbox{\linewidth}{\footnotesize Found, usable (plausible and past the safety margin), and usable and holds: share of the 300 applicants. Holds: share of the options found that reach the promised band on all five held-out retrained models. Only the hybrid and the rows marked ``with waiting'' use the waiting lever.}
 \end{table*}

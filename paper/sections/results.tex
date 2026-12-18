@@ -3,7 +3,10 @@
 
 \subsection{Predictive Performance and Decision Bands}
 Table~\ref{tab:models} compares the final model with the baselines. The final LightGBM model reaches a test ROC-AUC
-of 0.767 and an area under the precision-recall curve (PR-AUC) of 0.255, against 0.748 for the best baseline (XGBoost trained on SMOTE-balanced data). Excluding
+of 0.767 and an area under the precision-recall curve (PR-AUC) of 0.255, against a ROC-AUC of 0.748 for the best
+baseline (XGBoost trained on SMOTE-balanced data). The final model's best F1 score is 0.318, against 0.297 for the best baseline
+(LightGBM). The final model differs from the baselines in its features, tuning and resampling, so the gain cannot be
+attributed to one of them. Excluding
 gender lowers the ROC-AUC by only 0.0015. The ten bootstrap-retrained models reach $0.7609 \pm 0.0009$; they are
 slightly weaker because each is trained on a resample with repeated rows, and their small spread indicates a stable
 training procedure. The base paper reported a ROC-AUC of 0.720 for LightGBM~\cite{shreya2025base}, but it does not name

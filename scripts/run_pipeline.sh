@@ -17,6 +17,7 @@ STEPS=(
   "Stratified 80/20 split and baseline model comparison|$PY src/train_baseline.py"
   "Feature engineering v2 for train and test|$PY src/feature_engineering_v2.py"
   "Final LightGBM, cutoffs, model card, bands, gender ablation|$PY src/final_model.py --ablation"
+  "Final model precision, recall and F1, as for the baselines|$PY src/final_model_metrics.py"
   "Typical values for fields an application leaves out|$PY src/build_feature_defaults.py"
   "Plausibility reference for recourse|$PY -m src.build_recourse_reference"
   "SHAP and LIME explanations and report|$PY src/explainability.py"

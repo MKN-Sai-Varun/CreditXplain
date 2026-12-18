@@ -12,7 +12,7 @@ from src.paper_figures import Table, build_tables, load, pct, tex_escape, usable
 
 NEEDED = [Path("models/final_model_card.json"), Path("reports/recourse_evaluation_per_applicant.csv"),
           Path("reports/eda/eda_summary.json"), Path("reports/age_fairness_experiment.json"),
-          Path("reports/recourse_statistics.json")]
+          Path("reports/recourse_statistics.json"), Path("reports/final_model_metrics.json")]
 
 
 def test_tex_escape_and_percent():
@@ -29,6 +29,7 @@ def test_table_renders_tex_and_markdown():
     assert "\\begin{table}[t]" in tex and "\\label{tab:demo}" in tex
     assert "Hybrid (deployed) & 62.0\\% \\\\" in tex and "x\\_y & 1 \\\\" in tex
     assert tex.count("\\hline") == 4
+    assert tex.index("\\end{tabular*}") < tex.index("A note.")      # the note must not widen a column
     md = t.md()
     assert "| Hybrid (deployed) | 62.0% |" in md and "A note." in md
     assert Table("w", "W", ["a", "b"], [], wide=True).tex().startswith("\\begin{table*}")
@@ -68,6 +69,8 @@ def test_tables_match_their_sources():
     card = json.loads(Path("models/final_model_card.json").read_text())
     final = next(r for r in tables["models"].rows if r != "---" and r[0].startswith("Final model"))
     assert final[1] == f"{card['test_roc_auc']:,.3f}"
+    metrics = json.loads(Path("reports/final_model_metrics.json").read_text())
+    assert final[4] == f"{metrics['thresh_f1']:.3f}"
     assert f"{card['approve_threshold']:.4f}" in tables["bands"].rows[0][1]
 
     lat = json.loads(Path("reports/system_latency.json").read_text())
