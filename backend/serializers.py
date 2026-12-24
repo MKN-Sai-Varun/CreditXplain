@@ -17,7 +17,8 @@ def explanation_detail(explanation) -> dict:
     return {
         "shap_values": _with_labels(explanation.shap_values),
         "lime_explanation": _with_labels(explanation.lime_explanation),
-        "counterfactuals": labelled_options(explanation.counterfactuals) if explanation.counterfactuals else None,
+        # [] means the search ran and found nothing; None means recourse does not apply
+        "counterfactuals": None if explanation.counterfactuals is None else labelled_options(explanation.counterfactuals),
     }
 
 def document_requests(application: Application):

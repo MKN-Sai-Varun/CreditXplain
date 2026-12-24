@@ -104,10 +104,12 @@ export function Recourse({
         </Button>
       }
     >
-      <p className="mb-4 text-sm text-slate-600">
-        Each option would move the application to the next stage according to the model. These are model-based
-        estimates, not guarantees.
-      </p>
+      {options.length > 0 && (
+        <p className="mb-4 text-sm text-slate-600">
+          Each option would move the application to the next stage according to the model. These are model-based
+          estimates, not guarantees.
+        </p>
+      )}
       {open && (
         <div className="mb-4 rounded-md bg-slate-50 p-4">
           <PreferencesEditor value={prefs} onChange={setPrefs} />
@@ -122,11 +124,14 @@ export function Recourse({
       {busy ? (
         <Spinner label="Finding options" />
       ) : options.length === 0 ? (
-        <p className="text-sm text-slate-600">
-          {recomputed
-            ? "No option fits these limits. Try allowing a larger change or a longer wait."
-            : "No change within the supported limits (loan amount, income, repayment period, waiting up to 12 months) would improve this decision."}
-        </p>
+        <Alert kind="info">
+          <p className="font-medium">No suggestions found</p>
+          <p className="mt-1">
+            {recomputed
+              ? "No realistic option fits these limits. Try allowing a larger change or a longer wait."
+              : "We looked at a smaller loan, a higher income, a longer repayment period and waiting up to 12 months, but found no realistic change that would clearly improve this decision. This can happen when the amounts are unusual, for example a loan much larger than the price of the goods."}
+          </p>
+        </Alert>
       ) : (
         <div className="space-y-3">
           {options.map((opt, i) => (

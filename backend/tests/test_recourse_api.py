@@ -137,3 +137,16 @@ def test_recourse_endpoint_refuses_approved(client, applicant_headers, scored_ap
     app_id = scored_application(band="APPROVE")
     r = client.post(f"/api/predictions/{app_id}/recourse", json={}, headers=applicant_headers)
     assert r.status_code == 400
+
+def test_no_options_is_an_empty_list_not_missing(client, applicant_headers):
+    """A search that finds nothing must reach the screen, so it can say that nothing was found."""
+    features = {"AMT_CREDIT": 1500000, "AMT_GOODS_PRICE": 200000, "AMT_INCOME_TOTAL": 20000, "AMT_ANNUITY": 140000,
+                "DAYS_BIRTH": -7670, "DAYS_EMPLOYED": -730, "NAME_INCOME_TYPE": "Working",
+                "EXT_SOURCE_1": 0.76, "EXT_SOURCE_2": 0.23, "EXT_SOURCE_3": 0.31}
+    app_id = client.post("/api/applications/", json={"features": features}, headers=applicant_headers).json()["id"]
+    p = client.post(f"/api/predictions/{app_id}", headers=applicant_headers)
+    assert p.status_code == 200, p.text
+    assert p.json()["decision"] != "APPROVE"
+
+    d = client.get(f"/api/applications/{app_id}", headers=applicant_headers).json()
+    assert d["explanation"]["counterfactuals"] == []
