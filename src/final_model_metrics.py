@@ -13,7 +13,6 @@ import joblib
 import pandas as pd
 from sklearn.metrics import precision_recall_curve, roc_auc_score
 
-
 def main():
     card = json.load(open("models/final_model_card.json"))
     model = joblib.load("models/final_lgbm.pkl")
@@ -33,7 +32,6 @@ def main():
     with open("reports/final_model_metrics.json", "w") as f:
         json.dump(result, f, indent=2)
     print(json.dumps(result, indent=2))
-
 
 if __name__ == "__main__":
     main()

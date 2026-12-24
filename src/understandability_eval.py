@@ -33,10 +33,7 @@ APPLICANT_REASONS = 5    # DecisionSummary.tsx and the applicant PDF show the to
 OFFICER_ROWS = 10        # ExplanationTables.tsx shows the top 10 SHAP and LIME rows
 JARGON = ("log-odds", "logit", "shap", "lime", "counterfactual", "feature", "threshold", "cutoff",
           "ensemble", "bootstrap", "classifier", "gradient")
-RAW_COLUMN = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")   # e.g. EXT_SOURCE_MEAN
-
-
-# ---------------------------------------------------------------- readability
+RAW_COLUMN = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
 
 def syllables(word):
     """Vowel-group count with the usual English adjustments (silent final e, -le, -ed)."""
@@ -49,11 +46,9 @@ def syllables(word):
     w = re.sub(r"^y", "", w)
     return max(1, len(re.findall(r"[aeiouy]+", w)))
 
-
 def words(text):
     """Words with at least one letter; numbers and amounts such as 'INR 1,20,000' count only the letters."""
     return re.findall(r"[A-Za-z][A-Za-z'\-]*", text)
-
 
 def readability(sentences):
     """Flesch reading ease and Flesch-Kincaid grade over a list of sentences (None when empty)."""
@@ -72,15 +67,11 @@ def readability(sentences):
         "fk_grade": round(0.39 * wps + 11.8 * spw - 15.59, 1),
     }
 
-
-# ---------------------------------------------------------------- the applicant's text
-
 def has_plain_name(feature):
     from backend.services.report_service import CATEGORY_NAMES, FEATURE_NAMES
     if feature in FEATURE_NAMES or (feature.endswith("_LOG") and feature[:-4] in FEATURE_NAMES):
         return True
     return any(feature.startswith(p + "_") for p in CATEGORY_NAMES)
-
 
 def applicant_text(band, probability, shap_rows, options):
     """The lines an applicant reads, in order, with the app's own wording."""
@@ -105,7 +96,6 @@ def applicant_text(band, probability, shap_rows, options):
     lines.append(rs.FOOTER_TEXT)
     return lines
 
-
 def jargon_hits(lines):
     text = " ".join(lines)
     low = text.lower()
@@ -113,13 +103,11 @@ def jargon_hits(lines):
     hits.update({"raw column name": len(RAW_COLUMN.findall(text))})
     return {k: v for k, v in hits.items() if v}
 
-
 def summarize_counts(values):
     v = np.asarray(values, dtype=float)
     if not len(v):
         return None
     return {"mean": round(float(v.mean()), 2), "median": float(np.median(v)), "max": float(v.max())}
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -163,7 +151,7 @@ def main():
         if band != "APPROVE":
             amount["options"].append(len(options))
             for opt in options:
-                amount["changes_per_option"].append(len(option_lines(opt)))   # lines the applicant reads
+                amount["changes_per_option"].append(len(option_lines(opt)))
                 amount["levers_per_option"].append(len(opt.get("levers", [])))
         for r in shap_rows[:APPLICANT_REASONS]:
             shown["applicant"][r["feature"]] += 1
@@ -215,7 +203,6 @@ def main():
                      indent=2))
     print(json.dumps({k: {kk: vv for kk, vv in v.items() if kk != "most_frequent_fallback_names"}
                       for k, v in result["plain_names"].items()}, indent=2))
-
 
 if __name__ == "__main__":
     main()

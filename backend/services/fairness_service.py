@@ -13,22 +13,13 @@ class FairnessService:
     """Service for calculating fairness metrics"""
     
     def __init__(self):
-        self.fairness_threshold = 0.1  # Demographic parity threshold
+        self.fairness_threshold = 0.1
     
     def create_age_bands(self, days_birth_series: pd.Series) -> pd.Series:
         """
         Create age bands from DAYS_BIRTH
-        
-        Args:
-            days_birth_series: Series of DAYS_BIRTH values (negative days)
-            
-        Returns:
-            Series of age band labels
         """
-        # Convert DAYS_BIRTH to years
         age_years = (-days_birth_series / 365).astype(int)
-        
-        # Create bands
         age_bands = pd.cut(
             age_years,
             bins=[0, 25, 35, 45, 55, 100],
@@ -41,19 +32,12 @@ class FairnessService:
     def create_family_status(self, df: pd.DataFrame) -> pd.Series:
         """
         Create family status from children count
-        
-        Args:
-            df: DataFrame with CNT_CHILDREN or similar columns
-            
-        Returns:
-            Series of family status (Has Children / No Children)
         """
         if 'CNT_CHILDREN' in df.columns:
             has_children = df['CNT_CHILDREN'] > 0
         elif 'has_children' in df.columns:
             has_children = df['has_children']
         else:
-            # Default to No Children if column missing
             has_children = pd.Series(False, index=df.index)
         
         return has_children.map({True: 'Has Children', False: 'No Children'})
@@ -82,23 +66,13 @@ class FairnessService:
     ) -> Optional[Dict]:
         """
         Calculate fairness metrics from database
-        
-        Args:
-            db: Database session
-            min_applications: Minimum applications required for calculation
-            
-        Returns:
-            Dictionary with fairness metrics or None if insufficient data
         """
-        # Get all applications with decisions
         applications = db.query(Application, Decision).join(
             Decision, Application.id == Decision.application_id
         ).all()
         
         if len(applications) < min_applications:
             return None
-        
-        # Build DataFrame
         data = []
         for app, decision in applications:
             features = app.features_json
@@ -113,15 +87,10 @@ class FairnessService:
             })
         
         df = pd.DataFrame(data)
-        
-        # Create demographic features
         df['age_band'] = self.create_age_bands(df['DAYS_BIRTH'])
         df['family_status'] = self.create_family_status(df)
-        
-        # Calculate metrics
         metrics = {}
         
-        # Age-based metrics
         if df['age_band'].notna().any():
             age_dpd = demographic_parity_difference(
                 y_true=df['approved'],
@@ -137,11 +106,8 @@ class FairnessService:
             
             metrics['age_dpd'] = float(age_dpd)
             metrics['age_eod'] = float(age_eod)
-            
-            # Calculate approval rates by age band
             metrics['age_band_stats'] = self._group_stats(df, 'age_band')
         
-        # Family status metrics
         if df['family_status'].notna().any():
             family_dpd = demographic_parity_difference(
                 y_true=df['approved'],
@@ -157,11 +123,7 @@ class FairnessService:
             
             metrics['family_dpd'] = float(family_dpd)
             metrics['family_eod'] = float(family_eod)
-            
-            # Calculate approval rates by family status
             metrics['family_status_stats'] = self._group_stats(df, 'family_status')
-        
-        # Check for alerts
         has_alert = False
         alert_messages = []
         
@@ -187,13 +149,6 @@ class FairnessService:
     def save_fairness_metrics(self, db: Session, metrics: Dict) -> FairnessMetric:
         """
         Save fairness metrics to database
-        
-        Args:
-            db: Database session
-            metrics: Metrics dictionary from calculate_fairness_metrics
-            
-        Returns:
-            Saved FairnessMetric record
         """
         fairness_record = FairnessMetric(
             age_dpd=metrics.get('age_dpd'),
@@ -216,15 +171,7 @@ class FairnessService:
     ) -> List[Dict]:
         """
         Get approval statistics by demographic group
-        
-        Args:
-            db: Database session
-            demographic: 'age' or 'family'
-            
-        Returns:
-            List of dictionaries with group statistics
         """
-        # Get latest fairness metrics
         latest_metric = db.query(FairnessMetric).order_by(
             FairnessMetric.calculated_at.desc()
         ).first()
@@ -264,7 +211,6 @@ class FairnessService:
         
         return []
 
-# Singleton instance
 _fairness_service = None
 
 def get_fairness_service() -> FairnessService:

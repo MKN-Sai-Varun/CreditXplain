@@ -29,7 +29,6 @@ import pandas as pd
 warnings.filterwarnings("ignore")
 REPORT = Path("reports/system_latency.json")
 
-
 def summarize(times_ms):
     """mean / median / p95 / max of a list of milliseconds (None when empty)."""
     t = np.asarray([x for x in times_ms if x is not None], dtype=float)
@@ -38,12 +37,10 @@ def summarize(times_ms):
     return {"n": int(len(t)), "mean_ms": round(float(t.mean()), 1), "median_ms": round(float(np.median(t)), 1),
             "p95_ms": round(float(np.percentile(t, 95)), 1), "max_ms": round(float(t.max()), 1)}
 
-
 def timed(fn):
     t = time.perf_counter()
     out = fn()
     return out, 1000 * (time.perf_counter() - t)
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -108,7 +105,6 @@ def main():
         warm_up = i == 0
         raw = json.loads(raw_test.iloc[row].to_json())
 
-        # --- through the API
         r, t_submit = timed(lambda: client.post("/api/applications/", json={"features": raw}, headers=A))
         app_id = r.json()["id"]
         r, t_decide = timed(lambda: client.post(f"/api/predictions/{app_id}", headers=A))
@@ -121,7 +117,6 @@ def main():
                                                      json={"locked_levers": ["income"]}, headers=A))
         _, t_comp = timed(lambda: client.get(f"/api/officer/{app_id}/compliance-report.pdf", headers=O))
 
-        # --- stage by stage (same applicant)
         _, t_score = timed(lambda: ps.predict(raw))
         _, t_shap = timed(lambda: xs.generate_shap_explanation(raw))
         _, t_lime = timed(lambda: xs.generate_lime_explanation(raw))
@@ -166,7 +161,6 @@ def main():
     }
     REPORT.write_text(json.dumps(result, indent=2))
     print(json.dumps({k: result[k] for k in ("decisions", "cold_start_ms", "api", "stages")}, indent=2))
-
 
 if __name__ == "__main__":
     main()

@@ -12,7 +12,6 @@ from src.lime_local import LocalLime
 
 TRAIN_PATH = Path(__file__).resolve().parents[2] / "data" / "processed" / "X_train_fe_v2.csv"
 
-
 class ExplainabilityService:
     def __init__(self):
         self.ps = get_prediction_service()
@@ -58,9 +57,7 @@ class ExplainabilityService:
             print(f"⚠ LIME failed: {e}")
             return []
 
-
 _explainability_service = None
-
 
 def get_explainability_service() -> ExplainabilityService:
     global _explainability_service

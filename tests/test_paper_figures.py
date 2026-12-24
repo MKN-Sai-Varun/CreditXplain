@@ -14,13 +14,11 @@ NEEDED = [Path("models/final_model_card.json"), Path("reports/recourse_evaluatio
           Path("reports/eda/eda_summary.json"), Path("reports/age_fairness_experiment.json"),
           Path("reports/recourse_statistics.json"), Path("reports/final_model_metrics.json")]
 
-
 def test_tex_escape_and_percent():
     assert tex_escape("A_B & C #1") == "A\\_B \\& C \\#1"
     assert tex_escape("<25") == "$<$25"
-    assert tex_escape("$p < 0.03$") == "$p < 0.03$"          # already LaTeX: untouched
+    assert tex_escape("$p < 0.03$") == "$p < 0.03$"
     assert pct(0.2367) == "23.7\\%" and pct(None) == "--"
-
 
 def test_table_renders_tex_and_markdown():
     t = Table("demo", "Demo Table", ["Method", "Usable"], [["Hybrid (deployed)", pct(0.62)], "---", ["x_y", "1"]],
@@ -29,17 +27,15 @@ def test_table_renders_tex_and_markdown():
     assert "\\begin{table}[t]" in tex and "\\label{tab:demo}" in tex
     assert "Hybrid (deployed) & 62.0\\% \\\\" in tex and "x\\_y & 1 \\\\" in tex
     assert tex.count("\\hline") == 4
-    assert tex.index("\\end{tabular*}") < tex.index("A note.")      # the note must not widen a column
+    assert tex.index("\\end{tabular*}") < tex.index("A note.")
     md = t.md()
     assert "| Hybrid (deployed) | 62.0% |" in md and "A note." in md
     assert Table("w", "W", ["a", "b"], [], wide=True).tex().startswith("\\begin{table*}")
-
 
 def test_usable_share():
     rows = pd.DataFrame({"found": [True, True, False, True], "plausible": [True, False, None, True],
                          "robust": [True, True, None, False]})
     assert usable_share(rows) == 0.25
-
 
 @pytest.mark.skipif(not all(p.exists() for p in NEEDED), reason="report files missing")
 def test_tables_match_their_sources():
@@ -56,7 +52,7 @@ def test_tables_match_their_sources():
         assert hybrid[2] == pct(usable_share(rr[(rr.tier == tier) & (rr.method == "hybrid")]))
         assert hybrid[3] == pct(src["holds_on_all_retrained"])
         assert hybrid[4] == pct(src["usable_and_holds_on_all"])
-        assert len(rows) == len(rec[tier])                     # every evaluated method is in the table
+        assert len(rows) == len(rec[tier])
 
     lime = json.loads(Path("reports/explanation_consistency.json").read_text())["overall"]
     local = next(r for r in tables["explanations"].rows if r[0].startswith("Local LIME"))
@@ -77,7 +73,7 @@ def test_tables_match_their_sources():
     full = next(r for r in tables["latency"].rows if r != "---" and r[0] == "Applicant's full path")
     assert full[1] == f"{lat['api']['total']['mean_ms']:,.1f}"
 
-    for t in tables.values():                                 # every table compiles to one environment
+    for t in tables.values():
         tex = t.tex()
         assert tex.count("\\begin{table") == 1 and tex.count("\\end{table") == 1
         assert all(len(r) == len(t.header) for r in t.rows if r != "---")

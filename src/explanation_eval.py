@@ -29,10 +29,8 @@ from src.lime_local import LocalLime
 
 warnings.filterwarnings("ignore")   # numpy/Accelerate matmul noise, see KNOWN_ISSUES #53
 
-
 def top(v, k):
     return set(np.argsort(-np.abs(v))[:k])
-
 
 def agreement(lime_w, shap_v, k_rank=25):
     """lime_w and shap_v are full-length vectors over the model's features."""
@@ -45,10 +43,8 @@ def agreement(lime_w, shap_v, k_rank=25):
         "sign_agreement_top5": float(np.mean(np.sign(lime_w[top5]) == np.sign(shap_v[top5]))),
     }
 
-
 def jaccard(a, b):
     return len(a & b) / len(a | b)
-
 
 def clean(obj):
     if isinstance(obj, dict):
@@ -56,7 +52,6 @@ def clean(obj):
     if isinstance(obj, float) and np.isnan(obj):
         return None
     return obj
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -157,7 +152,6 @@ def main():
     with open("reports/explanation_consistency.json", "w") as f:
         json.dump(clean(summary), f, indent=2, default=float)
     print(json.dumps(clean(summary["overall"]), indent=2))
-
 
 if __name__ == "__main__":
     main()

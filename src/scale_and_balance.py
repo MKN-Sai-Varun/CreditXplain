@@ -20,10 +20,8 @@ args = parser.parse_args()
 for d in ("models", "data/processed", "reports"):
     os.makedirs(d, exist_ok=True)
 
-
 def bools_to_int(df):
     return df.astype({c: int for c in df.columns if df[c].dtype == bool})
-
 
 X_train = bools_to_int(pd.read_csv("data/processed/X_train.csv"))
 y_train = pd.read_csv("data/processed/y_train.csv")

@@ -8,7 +8,6 @@ from sklearn.model_selection import train_test_split
 
 from src.data_prep import EMPLOYED_PLACEHOLDER, clean_data, engineer_features, fit_cleaning, split_mask
 
-
 def _frame(n=200, seed=0):
     rng = np.random.default_rng(seed)
     return pd.DataFrame({
@@ -23,7 +22,6 @@ def _frame(n=200, seed=0):
         "NAME_TYPE": rng.choice(["a", "b"], n, p=[0.8, 0.2]).astype(object),
     })
 
-
 def test_split_matches_train_baseline():
     df = _frame()
     X_tr, _, _, _ = train_test_split(df.drop(columns="TARGET"), df["TARGET"], test_size=0.2,
@@ -31,7 +29,6 @@ def test_split_matches_train_baseline():
     mask = split_mask(df["TARGET"].values)
     assert mask.sum() == len(X_tr)
     assert set(np.where(mask)[0]) == set(X_tr.index)
-
 
 def test_test_rows_do_not_change_the_statistics():
     df = _frame()
@@ -48,8 +45,7 @@ def test_test_rows_do_not_change_the_statistics():
 
     cleaned = clean_data(shifted, again)
     lo, hi = base["bounds"]["AMT_INCOME_TOTAL"]
-    assert cleaned.loc[~train, "AMT_INCOME_TOTAL"].max() == pytest.approx(hi)   # clipped to the training bound
-
+    assert cleaned.loc[~train, "AMT_INCOME_TOTAL"].max() == pytest.approx(hi)
 
 def test_gaps_filled_with_training_values_and_binary_columns_not_clipped():
     df = _frame()
@@ -62,7 +58,6 @@ def test_gaps_filled_with_training_values_and_binary_columns_not_clipped():
     assert "FLAG_X" not in stats["bounds"] and "TARGET" not in stats["bounds"]
     assert "SK_ID_CURR" not in stats["bounds"]
 
-
 def test_employment_placeholder_becomes_flag():
     df = _frame()
     df.loc[0, "DAYS_EMPLOYED"] = EMPLOYED_PLACEHOLDER
@@ -70,12 +65,11 @@ def test_employment_placeholder_becomes_flag():
     assert out.loc[0, "IS_EMPLOYED_ANOMALY"] == 1 and out.loc[1, "IS_EMPLOYED_ANOMALY"] == 0
     assert out.loc[0, "DAYS_EMPLOYED"] != EMPLOYED_PLACEHOLDER
 
-
 def test_ratio_gaps_use_training_median():
     df = _frame()
     train = split_mask(df["TARGET"].values)
     test_row = int(np.where(~train)[0][0])
-    df.loc[test_row, "AMT_GOODS_PRICE"] = 0.0               # ratio undefined for this row
+    df.loc[test_row, "AMT_GOODS_PRICE"] = 0.0
     out = engineer_features(df, train)
     expected = (df["AMT_CREDIT"] / df["AMT_GOODS_PRICE"])[train].median()
     assert out.loc[test_row, "CREDIT_TO_GOODS_RATIO"] == pytest.approx(expected)

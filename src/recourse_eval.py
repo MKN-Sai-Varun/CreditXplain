@@ -79,7 +79,6 @@ SUMMARY = Path("reports/recourse_evaluation.json")
 LO = np.array([min(CREDIT_SCALES), 1.0, min(INSTALMENT_SCALES)])
 HI = np.array([1.0, max(INCOME_SCALES), 1.0])
 
-
 def summarise_option(sc, opt, plaus, base_band):
     """Puts every method's best option on the same footing: re-scored from scratch."""
     if opt is None:
@@ -102,7 +101,6 @@ def summarise_option(sc, opt, plaus, base_band):
         "wait_months": int(opt.get("wait_months", 0)),
     }
 
-
 def from_engine(sc, raw, res):
     if not res:
         return None
@@ -112,7 +110,6 @@ def from_engine(sc, raw, res):
         row[ch["feature"]] = ch["recommended"]
     return {"raw": raw, "changes": best["changes"], "row": row,
             "cost": best["cost"], "levers": best["levers"], "wait_months": best.get("wait_months", 0)}
-
 
 def changes_for(base, s):
     c, i, a = s
@@ -124,7 +121,6 @@ def changes_for(base, s):
     if c < 1 or a < 1:
         out.append({"feature": "AMT_ANNUITY", "recommended": base["AMT_ANNUITY"] * c * a})
     return out
-
 
 def random_search(sc, raw, plaus, rng):
     base = sc.build_row(raw)
@@ -138,7 +134,6 @@ def random_search(sc, raw, plaus, rng):
     k = min(np.where(ok)[0], key=lambda j: _cost(*pts[j]))
     return {"raw": raw, "changes": changes_for(base, pts[k]), "row": rows[k],
             "cost": _cost(*pts[k]), "levers": list(_levers(*pts[k]))}
-
 
 class _DiceModel:
     """
@@ -175,7 +170,6 @@ class _DiceModel:
         else:
             q = self._scores(levers)
         return np.column_stack([1 - q, q])
-
 
 def dice_search(sc, raw, plaus, base_band, background):
     import dice_ml
@@ -233,12 +227,10 @@ def dice_search(sc, raw, plaus, base_band, background):
     return {"raw": raw, "changes": changes_for(base, best), "row": row,
             "cost": _cost(*best), "levers": list(_levers(*best)), "outside": outside}
 
-
 def age_band(days_birth):
     years = -days_birth / 365.25
     return pd.cut(years, [0, 25, 35, 45, 55, 200], right=False,
                   labels=["<25", "25-35", "35-45", "45-55", "55+"]).astype(str)
-
 
 def aggregate(df):
     f = df[df["found"]]
@@ -261,7 +253,6 @@ def aggregate(df):
         **(_robustness(df, f) if "holds_own" in df and df["holds_own"].notna().any() else {}),
     }
 
-
 def _robustness(df, f):
     """Shares of found options that still hold on every retrained model."""
     n = int(df["n_models"].max())
@@ -275,7 +266,6 @@ def _robustness(df, f):
                                                 & (df["holds_own"] == n)).mean()), 4),
         "unchanged_applicant_already_promised_on_any": round(float((df["base_holds_own"] > 0).mean()), 4),
     }
-
 
 def summarise(df, plaus):
     df = df.copy()
@@ -304,7 +294,6 @@ def summarise(df, plaus):
     summary["recourse_burden_by_group"] = burden
     return summary
 
-
 def save(rows, methods, plaus):
     """Writes this run's rows, keeping rows of methods that were not run this time."""
     new = pd.DataFrame(rows)
@@ -316,7 +305,6 @@ def save(rows, methods, plaus):
     with open(SUMMARY, "w") as f:
         json.dump(summary, f, indent=2)
     return summary
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -340,7 +328,7 @@ def main():
         raise SystemExit(f"unknown methods: {sorted(unknown)}")
 
     try:
-        os.nice(10)   # keep the machine responsive
+        os.nice(10)
     except OSError:
         pass
 
@@ -390,7 +378,7 @@ def main():
                 meta = {"tier": tier, "row": int(i),
                         "age_band": age_band(pd.Series([raw["DAYS_BIRTH"]]))[0],
                         "has_children": "yes" if raw.get("CNT_CHILDREN", 0) > 0 else "no"}
-                promised = base_band - 1   # Review for a rejected applicant, Approve for one in Review
+                promised = base_band - 1
                 if ensemble is not None:
                     meta["n_models"] = len(ensemble)
                     meta["base_holds_own"], meta["base_holds_fixed"] = ensemble.holds(sc.frame(raw), promised)
@@ -446,7 +434,6 @@ def main():
 
     summary = save(rows, methods, plaus)
     print(json.dumps(summary["methods"], indent=2))
-
 
 if __name__ == "__main__":
     main()

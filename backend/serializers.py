@@ -4,16 +4,13 @@ Turns ORM objects into the dicts the response schemas expect.
 from backend.models import Application
 from backend.services.report_service import feature_name
 
-
 def _with_labels(rows):
     return [{**r, "label": feature_name(r["feature"])} for r in (rows or [])]
-
 
 def labelled_options(options):
     """Recourse options with plain-language labels on their drivers."""
     return [{**o, "drivers": _with_labels(o.get("drivers"))} if o.get("drivers") else o
             for o in (options or [])]
-
 
 def explanation_detail(explanation) -> dict:
     """Stored explanation with plain-language labels (same wording as the PDF reports)."""
@@ -23,7 +20,6 @@ def explanation_detail(explanation) -> dict:
         "counterfactuals": labelled_options(explanation.counterfactuals) if explanation.counterfactuals else None,
     }
 
-
 def document_requests(application: Application):
     logs = sorted(application.audit_logs, key=lambda log: log.timestamp)
     return [
@@ -31,7 +27,6 @@ def document_requests(application: Application):
         for log in logs
         if log.action == "request_documents"
     ]
-
 
 def application_detail(application: Application) -> dict:
     out = {

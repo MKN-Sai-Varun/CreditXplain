@@ -33,5 +33,4 @@ EXCLUDED_FEATURES = [
     "DAYS_BIRTH",  # Dropped in favor of AGE_YEARS
 ]
 
-# Gender features to exclude (these may appear after one-hot encoding)
 GENDER_PATTERNS = ["CODE_GENDER_M", "CODE_GENDER_F", "CODE_GENDER"]

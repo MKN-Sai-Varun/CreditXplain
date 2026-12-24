@@ -15,7 +15,6 @@ from backend.serializers import labelled_options
 
 router = APIRouter()
 
-
 def _preferences(stored: Optional[dict]) -> Optional[dict]:
     return RecoursePreferences(**stored).as_kwargs() if stored else None
 
@@ -27,18 +26,16 @@ def predict_application(
 ):
     """
     Generate prediction, explanation, and counterfactuals for an application.
-    
-    Pipeline:
-    1. Eligibility rules (minor with guardian, no income) and the record to score
-    2. Make prediction with LightGBM model
-    3. Apply three-band decision router; a rule only removes automatic approval
-    4. Generate SHAP explanation
-    5. Generate LIME explanation
-    6. Generate counterfactuals where they can improve the decision
-    7. Save decision and explanations to database
-    8. Update application status
+
+    1. Check the eligibility rules and choose the record to score
+    2. Get the default probability from the LightGBM model
+    3. Choose Approve, Review or Reject; a rule can only remove automatic approval
+    4. Generate the SHAP explanation
+    5. Generate the LIME explanation
+    6. Find recourse options where they can improve the decision
+    7. Add loan terms if approved
+    8. Update the application status and save everything
     """
-    # Get application
     application = db.query(Application).filter(
         Application.id == application_id
     ).first()
@@ -48,15 +45,11 @@ def predict_application(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Application not found"
         )
-    
-    # Check authorization
     if current_user.role == "applicant" and application.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to predict this application"
         )
-    
-    # Check if already predicted
     if application.decision:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -71,19 +64,16 @@ def predict_application(
         )
     
     try:
-        # Get services
         prediction_service = get_prediction_service()
         explainability_service = get_explainability_service()
         counterfactual_service = get_counterfactual_service()
         
-        # Step 1: Eligibility, and the record the model scores (a minor's guardian's details)
         elig = eligibility.check(application.features_json, application.guardian)
         features = eligibility.assessed_features(application.features_json, application.guardian)
 
         probability, model_decision = prediction_service.predict(features)
         decision_str = eligibility.route(model_decision, elig)
         
-        # Step 2: Create decision record
         decision = Decision(
             application_id=application.id,
             decision=DecisionType[decision_str],
@@ -93,21 +83,17 @@ def predict_application(
             eligibility={**elig, "model_decision": model_decision},
         )
         db.add(decision)
-        db.flush()  # Get decision ID
+        db.flush()
         
-        # Step 3: Generate SHAP explanation
         shap_values = explainability_service.generate_shap_explanation(features)
-        
-        # Step 4: Generate LIME explanation
         lime_explanation = explainability_service.generate_lime_explanation(features)
         
-        # Step 5: Recourse (Reject -> Review; Review -> Approve only when automatic approval is possible)
+        # Reject -> Review; Review -> Approve only when automatic approval is possible
         counterfactuals = None
         if eligibility.recourse_applies(decision_str, elig):
             counterfactuals = counterfactual_service.generate_counterfactuals(
                 features, preferences=_preferences(application.recourse_preferences))
         
-        # Step 6: Create explanation record
         explanation = Explanation(
             decision_id=decision.id,
             shap_values=shap_values,
@@ -116,19 +102,16 @@ def predict_application(
         )
         db.add(explanation)
         
-        # Step 7: Loan terms if approved, over the tenure the applicant asked for
         if decision_str == "APPROVE":
             db.add(loan_terms_for(application, decision))
         
-        # Step 8: Update application status
         if decision_str == "APPROVE":
             application.status = ApplicationStatus.APPROVED
         elif decision_str == "REVIEW":
             application.status = ApplicationStatus.UNDER_REVIEW
-        else:  # REJECT
+        else:
             application.status = ApplicationStatus.REJECTED
         
-        # Commit all changes
         db.commit()
         db.refresh(decision)
         
@@ -141,7 +124,6 @@ def predict_application(
             detail=f"Prediction failed: {str(e)}"
         )
 
-
 @router.post("/{application_id}/recourse", response_model=List[Counterfactual])
 def recourse_with_preferences(
     application_id: int,
@@ -149,10 +131,7 @@ def recourse_with_preferences(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """
-    Recourse options for a scored, not-approved application under different
-    preferences (for example, income locked). Nothing is stored.
-    """
+    """Recourse options for a scored application under different preferences."""
     application = db.query(Application).filter(Application.id == application_id).first()
     if not application:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Application not found")

@@ -22,7 +22,6 @@ import shap
 from lime_local import LocalLime
 from sklearn.metrics import roc_auc_score
 
-# Suppress warnings for cleaner output
 warnings.filterwarnings('ignore')
 
 parser = argparse.ArgumentParser()
@@ -32,7 +31,6 @@ parser.add_argument("--applicant-samples", type=int, default=2,
                     help="Number of individual explanations per decision band")
 args = parser.parse_args()
 
-# Create output directories
 for d in ("reports/shap", "reports/lime", "reports"):
     os.makedirs(d, exist_ok=True)
 
@@ -40,7 +38,6 @@ print("=" * 80)
 print("EXPLAINABILITY ANALYSIS - SHAP & LIME")
 print("=" * 80)
 
-# Load model and data
 print("\nLoading model and data...")
 model = joblib.load("models/final_lgbm.pkl")
 
@@ -50,27 +47,22 @@ with open("models/final_model_card.json") as f:
 features_used = model_card["features_used"]
 excluded_features = model_card["features_excluded"]
 
-# Load test data
 X_test = pd.read_csv("data/processed/X_test_fe_v2.csv")
 y_test = pd.read_csv("data/processed/y_test.csv").squeeze()
 
-# Apply same exclusions as training
 for feat in excluded_features:
     if feat in X_test.columns:
         X_test = X_test.drop(columns=[feat])
 
-# Remove any gender features
 gender_cols = [c for c in X_test.columns if "GENDER" in c.upper()]
 if gender_cols:
     X_test = X_test.drop(columns=gender_cols)
 
-# Align with training features
 X_test = X_test[features_used]
 
 print(f"Test samples: {len(X_test)}")
 print(f"Features: {len(features_used)}")
 
-# Generate predictions and decisions
 predictions = model.predict(X_test)
 from decision import decide
 decisions = decide(predictions, 
@@ -83,15 +75,10 @@ for band in ["approve", "review", "reject"]:
     pct = count / len(decisions) * 100
     print(f"  {band.capitalize()}: {count:,} ({pct:.1f}%)")
 
-# =============================================================================
-# 1. GLOBAL SHAP ANALYSIS
-# =============================================================================
-
 print("\n" + "=" * 80)
 print("GLOBAL SHAP ANALYSIS")
 print("=" * 80)
 
-# Sample for SHAP computation (if requested)
 if args.sample_size > 0 and args.sample_size < len(X_test):
     print(f"\nUsing sample of {args.sample_size} for SHAP computation (faster)...")
     np.random.seed(42)
@@ -114,9 +101,7 @@ shap_values = explainer(X_shap)
 
 print(f"SHAP values computed: {shap_values.values.shape}")
 
-# Verify SHAP additivity property
-# Note: LightGBM raw predictions are in log-odds space, not probabilities
-# SHAP values sum to raw prediction, then sigmoid transforms to probability
+# SHAP values add up to the model's log-odds score, not to the probability
 base_value = shap_values.base_values[0]
 shap_predictions_raw = base_value + shap_values.values.sum(axis=1)
 
@@ -132,15 +117,10 @@ if max_diff < 1e-6:
 else:
     print("  ⚠️  SHAP values may not be perfectly additive")
 
-# =============================================================================
-# 2. GLOBAL FEATURE IMPORTANCE
-# =============================================================================
-
 print("\n" + "=" * 80)
 print("GLOBAL FEATURE IMPORTANCE")
 print("=" * 80)
 
-# SHAP-based importance (mean absolute SHAP value)
 shap_importance = pd.DataFrame({
     'feature': features_used,
     'shap_importance': np.abs(shap_values.values).mean(axis=0)
@@ -148,12 +128,9 @@ shap_importance = pd.DataFrame({
 
 print("\nTop 20 Features (SHAP-based importance):")
 print(shap_importance.head(20).to_string(index=False))
-
-# Save importance table
 shap_importance.to_csv("reports/shap/global_feature_importance.csv", index=False)
 print("\nSaved: reports/shap/global_feature_importance.csv")
 
-# Plot: SHAP Summary (beeswarm)
 print("\nGenerating SHAP summary plot...")
 plt.figure(figsize=(12, 10))
 shap.summary_plot(shap_values.values, X_shap, 
@@ -164,7 +141,6 @@ plt.savefig("reports/shap/summary_beeswarm.png", dpi=150, bbox_inches='tight')
 plt.close()
 print("Saved: reports/shap/summary_beeswarm.png")
 
-# Plot: SHAP Bar Plot (mean absolute)
 plt.figure(figsize=(10, 10))
 shap.summary_plot(shap_values.values, X_shap, 
                   max_display=20, show=False, plot_type="bar")
@@ -174,15 +150,10 @@ plt.savefig("reports/shap/feature_importance_bar.png", dpi=150, bbox_inches='tig
 plt.close()
 print("Saved: reports/shap/feature_importance_bar.png")
 
-# =============================================================================
-# 3. LOCAL EXPLANATIONS - SHAP WATERFALL
-# =============================================================================
-
 print("\n" + "=" * 80)
 print("LOCAL EXPLANATIONS - SHAP WATERFALL")
 print("=" * 80)
 
-# Select representative applicants from each band (from SHAP sample)
 selected_applicants = []
 
 for band in ["approve", "review", "reject"]:
@@ -190,15 +161,14 @@ for band in ["approve", "review", "reject"]:
     band_indices = np.where(band_mask)[0]
     
     if len(band_indices) > 0:
-        # Sample N applicants from this band
         n_samples = min(args.applicant_samples, len(band_indices))
         sampled = np.random.choice(band_indices, n_samples, replace=False)
         
         for idx in sampled:
-            original_idx = sample_idx[idx]  # Map back to original test set index
+            original_idx = sample_idx[idx]
             selected_applicants.append({
-                'shap_index': idx,  # Index in SHAP sample
-                'original_index': original_idx,  # Index in full test set
+                'shap_index': idx,
+                'original_index': original_idx,
                 'band': band,
                 'prediction': predictions_shap[idx],
                 'actual': y_shap.iloc[idx]
@@ -208,13 +178,11 @@ print(f"\nSelected {len(selected_applicants)} applicants for local explanations:
 for i, app in enumerate(selected_applicants):
     print(f"  {i+1}. Band: {app['band']}, Prediction: {app['prediction']:.4f}, Actual: {int(app['actual'])}")
 
-# Generate waterfall plots
 print("\nGenerating SHAP waterfall plots...")
 for i, app in enumerate(selected_applicants):
-    idx = app['shap_index']  # Use SHAP sample index
+    idx = app['shap_index']
     original_idx = app['original_index']
     
-    # Get SHAP explanation for this applicant
     shap_exp = shap.Explanation(
         values=shap_values.values[idx],
         base_values=shap_values.base_values[idx],
@@ -222,7 +190,6 @@ for i, app in enumerate(selected_applicants):
         feature_names=features_used
     )
     
-    # Plot waterfall
     plt.figure(figsize=(10, 8))
     shap.waterfall_plot(shap_exp, max_display=15, show=False)
     plt.title(f"SHAP Waterfall - Applicant {i+1} ({app['band'].capitalize()})\n"
@@ -235,10 +202,6 @@ for i, app in enumerate(selected_applicants):
 
 print(f"Saved: {len(selected_applicants)} waterfall plots to reports/shap/")
 
-# =============================================================================
-# 4. LIME EXPLANATIONS
-# =============================================================================
-
 print("\n" + "=" * 80)
 print("LIME EXPLANATIONS")
 print("=" * 80)
@@ -247,21 +210,16 @@ print("\nInitializing LIME explainer (top-gain features, perturbed around each a
 lime_background = pd.read_csv("data/processed/X_train_fe_v2.csv", nrows=5000)[features_used]
 lime_explainer = LocalLime(model, features_used, lime_background)
 
-# Generate LIME explanations for same applicants
 print(f"Generating LIME explanations for {len(selected_applicants)} applicants...")
 lime_explanations = []
 
 for i, app in enumerate(selected_applicants):
-    original_idx = app['original_index']  # Use original test set index
+    original_idx = app['original_index']
     
-    # Get LIME explanation
     lime_rows, _, _ = lime_explainer.explain(X_test.iloc[original_idx].values, num_features=15)
     lime_exp = lime_explainer.last_exp
-    
-    # Save as HTML
     lime_exp.save_to_file(f"reports/lime/explanation_applicant_{i+1}_{app['band']}.html")
     
-    # Extract feature contributions
     lime_features = {r['feature']: r['weight'] for r in lime_rows}
     lime_explanations.append({
         'applicant': i + 1,
@@ -270,7 +228,6 @@ for i, app in enumerate(selected_applicants):
         'lime_features': lime_features
     })
     
-    # Plot LIME
     fig = lime_exp.as_pyplot_figure(label=1)
     fig.set_size_inches(10, 6)
     plt.title(f"LIME Explanation - Applicant {i+1} ({app['band'].capitalize()})\n"
@@ -282,28 +239,20 @@ for i, app in enumerate(selected_applicants):
 
 print(f"Saved: {len(selected_applicants)} LIME explanations to reports/lime/")
 
-# =============================================================================
-# 5. SHAP VS LIME COMPARISON
-# =============================================================================
-
 print("\n" + "=" * 80)
 print("SHAP VS LIME CONSISTENCY")
 print("=" * 80)
 
-# Compare top features from SHAP and LIME for each applicant
 consistency_results = []
 
 for i, app in enumerate(selected_applicants):
-    idx = app['shap_index']  # Use SHAP sample index
+    idx = app['shap_index']
     
-    # Get top 10 SHAP features for this applicant
     shap_vals = shap_values.values[idx]
     shap_top_features = pd.Series(shap_vals, index=features_used).abs().nlargest(10).index.tolist()
     
-    # Get top 10 LIME features
     lime_top_features = list(lime_explanations[i]['lime_features'])[:10]
     
-    # Calculate overlap
     overlap = len(set(shap_top_features) & set(lime_top_features))
     overlap_pct = overlap / 10 * 100
     
@@ -319,7 +268,6 @@ for i, app in enumerate(selected_applicants):
     print(f"  SHAP top 5: {shap_top_features[:5]}")
     print(f"  LIME top 5: {lime_top_features[:5]}")
 
-# Overall consistency
 avg_overlap = np.mean([r['overlap_percentage'] for r in consistency_results])
 print(f"\n" + "=" * 80)
 print(f"Average SHAP-LIME consistency: {avg_overlap:.1f}%")
@@ -328,10 +276,6 @@ print("=" * 80)
 consistency_df = pd.DataFrame(consistency_results)
 consistency_df.to_csv("reports/shap_lime_consistency.csv", index=False)
 print("\nSaved: reports/shap_lime_consistency.csv")
-
-# =============================================================================
-# 6. STABILITY TEST
-# =============================================================================
 
 print("\n" + "=" * 80)
 print("SHAP STABILITY TEST")
@@ -342,11 +286,9 @@ np.random.seed(42)
 stability_sample_idx = np.random.choice(len(X_test), 100, replace=False)
 X_stability = X_test.iloc[stability_sample_idx]
 
-# Run SHAP twice
 shap_run1 = explainer(X_stability).values
 shap_run2 = explainer(X_stability).values
 
-# Calculate correlation
 correlations = []
 for i in range(len(X_stability)):
     corr = np.corrcoef(shap_run1[i], shap_run2[i])[0, 1]
@@ -362,10 +304,6 @@ if avg_correlation > 0.999:
     print("  ✅ SHAP is highly stable (deterministic)")
 else:
     print(f"  ⚠️  SHAP shows some variation (avg correlation: {avg_correlation:.4f})")
-
-# =============================================================================
-# 7. SUMMARY REPORT
-# =============================================================================
 
 print("\n" + "=" * 80)
 print("GENERATING EXPLAINABILITY REPORT")

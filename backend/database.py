@@ -27,7 +27,6 @@ _ADDED_COLUMNS = {
     "decisions": {"eligibility": "JSON"},
 }
 
-
 def upgrade_schema(bind):
     insp = inspect(bind)
     with bind.begin() as conn:
@@ -38,7 +37,6 @@ def upgrade_schema(bind):
             for name, ddl in cols.items():
                 if name not in have:
                     conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
-
 
 def init_db(bind=engine):
     """Initialize database tables"""

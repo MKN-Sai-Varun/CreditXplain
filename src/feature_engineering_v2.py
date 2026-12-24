@@ -2,7 +2,6 @@ import os
 import numpy as np
 import pandas as pd
 
-
 TRAIN_X = "data/processed/X_train.csv"
 TEST_X = "data/processed/X_test.csv"
 
@@ -18,18 +17,14 @@ TEST_OUT = os.path.join(
     "X_test_fe_v2.csv"
 )
 
-
 def safe_divide(a, b):
     return a / (b.abs() + 1e-6)
-
 
 def add_features(df):
 
     df = df.copy()
 
-    # =========================================================
     # 1. EXTERNAL SOURCE FEATURES
-    # =========================================================
 
     ext_cols = [
         c for c in [
@@ -90,10 +85,7 @@ def add_features(df):
             df["EXT_SOURCE_3"]
         )
 
-
-    # =========================================================
     # 2. FINANCIAL BURDEN FEATURES
-    # =========================================================
 
     if "AMT_ANNUITY" in df.columns and "AMT_INCOME_TOTAL" in df.columns:
 
@@ -155,10 +147,7 @@ def add_features(df):
             df["CNT_FAM_MEMBERS"]
         )
 
-
-    # =========================================================
     # 3. AGE / EMPLOYMENT FEATURES
-    # =========================================================
 
     if "AGE_YEARS" in df.columns:
 
@@ -205,10 +194,7 @@ def add_features(df):
             df["AGE_YEARS"]
         )
 
-
-    # =========================================================
     # 4. CREDIT / INCOME INTERACTIONS
-    # =========================================================
 
     if (
         "CREDIT_INCOME_RATIO" in df.columns
@@ -240,10 +226,7 @@ def add_features(df):
             (1.0 - df["EXT_SOURCE_MEAN"])
         )
 
-
-    # =========================================================
     # 5. BUREAU FEATURES
-    # =========================================================
 
     if (
         "BUREAU_AVG_CREDIT_AMT" in df.columns
@@ -278,10 +261,7 @@ def add_features(df):
             df["AMT_CREDIT"]
         )
 
-
-    # =========================================================
     # 6. PREVIOUS APPLICATION FEATURES
-    # =========================================================
 
     if (
         "PREV_APP_REFUSED_COUNT" in df.columns
@@ -326,10 +306,7 @@ def add_features(df):
             )
         )
 
-
-    # =========================================================
     # 7. SOCIAL CIRCLE FEATURES
-    # =========================================================
 
     if (
         "DEF_30_CNT_SOCIAL_CIRCLE" in df.columns
@@ -371,10 +348,7 @@ def add_features(df):
             df["DEF_60_CNT_SOCIAL_CIRCLE"]
         )
 
-
-    # =========================================================
     # 8. CREDIT BUREAU REQUEST FEATURES
-    # =========================================================
 
     bureau_req_cols = [
         c for c in [
@@ -407,10 +381,7 @@ def add_features(df):
             .sum(axis=1)
         )
 
-
-    # =========================================================
     # 9. DOCUMENT FEATURES
-    # =========================================================
 
     document_cols = [
         c for c in df.columns
@@ -427,10 +398,7 @@ def add_features(df):
             df["DOCUMENT_COUNT"] > 0
         ).astype(int)
 
-
-    # =========================================================
     # 10. PHONE / CONTACT FEATURES
-    # =========================================================
 
     contact_cols = [
         c for c in [
@@ -449,10 +417,7 @@ def add_features(df):
             df[contact_cols].sum(axis=1)
         )
 
-
-    # =========================================================
     # 11. REGION RISK FEATURES
-    # =========================================================
 
     if (
         "REGION_RATING_CLIENT" in df.columns
@@ -473,10 +438,7 @@ def add_features(df):
             df["REGION_RATING_CLIENT_W_CITY"]
         )
 
-
-    # =========================================================
     # 12. REGION / CITY DISCREPANCY
-    # =========================================================
 
     region_mismatch_cols = [
         c for c in [
@@ -496,10 +458,7 @@ def add_features(df):
             df[region_mismatch_cols].sum(axis=1)
         )
 
-
-    # =========================================================
     # 13. PROPERTY QUALITY AGGREGATES
-    # =========================================================
 
     property_avg_cols = [
         c for c in df.columns
@@ -542,10 +501,7 @@ def add_features(df):
             df[property_medi_cols].mean(axis=1)
         )
 
-
-    # =========================================================
     # 14. LOG TRANSFORMS
-    # =========================================================
 
     amount_cols = [
         "AMT_INCOME_TOTAL",
@@ -565,10 +521,7 @@ def add_features(df):
                 df[col].clip(lower=0)
             )
 
-
-    # =========================================================
     # 15. MISSINGNESS FEATURES
-    # =========================================================
 
     important_cols = [
         "EXT_SOURCE_1",
@@ -595,11 +548,6 @@ def add_features(df):
             df[available_important].isna().sum(axis=1)
         )
 
-
-    # =========================================================
-    # CLEANUP
-    # =========================================================
-
     df = df.replace(
         [np.inf, -np.inf],
         np.nan
@@ -607,11 +555,7 @@ def add_features(df):
 
     return df
 
-
 if __name__ == "__main__":
-    # =============================================================
-    # LOAD
-    # =============================================================
 
     print("=" * 80)
     print("FEATURE ENGINEERING V2")
@@ -623,27 +567,12 @@ if __name__ == "__main__":
     print(f"\nOriginal train shape: {X_train.shape}")
     print(f"Original test shape : {X_test.shape}")
 
-
-    # =============================================================
-    # CREATE FEATURES
-    # =============================================================
-
     X_train_fe = add_features(X_train)
     X_test_fe = add_features(X_test)
-
-
-    # =============================================================
-    # ALIGN COLUMNS
-    # =============================================================
 
     X_test_fe = X_test_fe.reindex(
         columns=X_train_fe.columns
     )
-
-
-    # =============================================================
-    # SAVE
-    # =============================================================
 
     X_train_fe.to_csv(
         TRAIN_OUT,
@@ -654,11 +583,6 @@ if __name__ == "__main__":
         TEST_OUT,
         index=False
     )
-
-
-    # =============================================================
-    # SUMMARY
-    # =============================================================
 
     new_features = [
         c for c in X_train_fe.columns

@@ -63,7 +63,6 @@ def get_application_detail(
             detail="Application not found"
         )
     
-    # Check authorization (user can only see their own applications, unless officer)
     if current_user.role == "applicant" and application.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -72,14 +71,13 @@ def get_application_detail(
     
     return application_detail(application)
 
-
 @router.get("/{application_id}/report.pdf")
 def download_decision_report(
     application_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Decision report (PDF): decision, main reasons, recourse options, loan terms, document requests"""
+    """Decision report PDF with decision, reasons, and recourse options"""
     application = db.query(Application).filter(Application.id == application_id).first()
     if not application:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Application not found")

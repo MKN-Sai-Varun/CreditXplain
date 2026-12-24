@@ -21,27 +21,19 @@ from sklearn.metrics import accuracy_score, precision_score, recall_score, roc_a
 
 warnings.filterwarnings('ignore')
 
-# =============================================================================
-# HELPER FUNCTIONS FOR DEMOGRAPHIC ANALYSIS
-# =============================================================================
-
 def create_age_bands(df):
     """Create age bands from DAYS_BIRTH or AGE_YEARS."""
     df = df.copy()
     
-    # Check if age info already exists
     if 'AGE_YEARS' in df.columns:
-        pass  # Already have it
+        pass
     elif 'DAYS_BIRTH' in df.columns:
         df['AGE_YEARS'] = -df['DAYS_BIRTH'] / 365.25
     else:
-        # Load from original test data
         X_test_full = pd.read_csv("data/processed/X_test_fe_v2.csv")
         if 'DAYS_BIRTH' in X_test_full.columns:
-            # Align indices
             df['AGE_YEARS'] = (-X_test_full.loc[df.index, 'DAYS_BIRTH'] / 365.25).values
         else:
-            # No age data available, return without age bands
             df['age_band'] = 'Unknown'
             return df
     
@@ -53,7 +45,6 @@ def create_age_bands(df):
 def create_family_status(df):
     """Create family status categories."""
     df = df.copy()
-    # Simple categorization based on marital status and children
     if 'NAME_FAMILY_STATUS_Married' in df.columns:
         df['family_status'] = 'Single'
         df.loc[df['NAME_FAMILY_STATUS_Married'] == 1, 'family_status'] = 'Married'
@@ -90,11 +81,9 @@ def compute_equalized_odds(df, sensitive_feature):
 def compute_fairness_metrics(df, sensitive_feature):
     """Compute comprehensive fairness metrics for a sensitive feature."""
     
-    # Overall metrics
     dp_diff = compute_demographic_parity(df, sensitive_feature)
     eo_diff = compute_equalized_odds(df, sensitive_feature)
     
-    # Group-level metrics
     groups = df.groupby(sensitive_feature, observed=False)
     
     group_metrics = []
@@ -122,13 +111,11 @@ def load_fairness_data():
     """Load audit test data with predictions for fairness analysis."""
     audit_df = pd.read_csv("data/processed/audit_test.csv")
     
-    # Ensure required columns exist
     if 'predicted_probability' in audit_df.columns and 'y_pred' not in audit_df.columns:
         audit_df['y_pred'] = (audit_df['predicted_probability'] >= 0.5).astype(int)
     if 'actual_default' in audit_df.columns and 'y_true' not in audit_df.columns:
         audit_df['y_true'] = audit_df['actual_default']
     
-    # Add default_probability alias if needed
     if 'predicted_probability' in audit_df.columns and 'default_probability' not in audit_df.columns:
         audit_df['default_probability'] = audit_df['predicted_probability']
     
@@ -146,7 +133,6 @@ def generate_fairness_report(df, protected_attributes, output_path=None):
     if output_path:
         import json
         with open(output_path, 'w') as f:
-            # Convert DataFrames to dict for JSON serialization
             json_report = {}
             for attr, metrics in report.items():
                 json_report[attr] = {
@@ -158,11 +144,6 @@ def generate_fairness_report(df, protected_attributes, output_path=None):
     
     return report
 
-
-# =============================================================================
-# MAIN EXECUTION
-# =============================================================================
-
 if __name__ == "__main__":
     os.makedirs("reports/fairness", exist_ok=True)
 
@@ -170,33 +151,21 @@ if __name__ == "__main__":
     print("FAIRNESS AND BIAS AUDIT")
     print("=" * 80)
 
-    # =============================================================================
-    # 1. LOAD DATA
-    # =============================================================================
-
     print("\nLoading data...")
 
-    # Load audit test set (has predictions and decisions)
     audit_df = pd.read_csv("data/processed/audit_test.csv")
 
-    # Load original test features to get demographics
     X_test_full = pd.read_csv("data/processed/X_test_fe_v2.csv")
     y_test = pd.read_csv("data/processed/y_test.csv").squeeze()
 
     print(f"Audit samples: {len(audit_df)}")
 
-    # =============================================================================
-    # 2. RECONSTRUCT DEMOGRAPHIC FEATURES
-    # =============================================================================
-
     print("\n" + "=" * 80)
     print("DEMOGRAPHIC FEATURE RECONSTRUCTION")
     print("=" * 80)
 
-    # Extract demographics from original features (not in model)
     demographics = pd.DataFrame(index=audit_df.index)
 
-    # Age bands
     if 'AGE_YEARS' in X_test_full.columns:
         demographics['age_years'] = X_test_full['AGE_YEARS']
         demographics['age_band'] = pd.cut(
@@ -206,7 +175,6 @@ if __name__ == "__main__":
             include_lowest=True
         )
     else:
-        # Derive from DAYS_BIRTH if AGE_YEARS not present
         if 'DAYS_BIRTH' in X_test_full.columns:
             demographics['age_years'] = (-X_test_full['DAYS_BIRTH'] / 365).astype(int)
             demographics['age_band'] = pd.cut(
@@ -219,7 +187,6 @@ if __name__ == "__main__":
     # Gender (for monitoring only - not in model)
     gender_cols = [c for c in X_test_full.columns if 'CODE_GENDER' in c.upper()]
     if gender_cols:
-        # Reconstruct gender from one-hot encoding
         if 'CODE_GENDER_M' in X_test_full.columns:
             demographics['gender'] = X_test_full['CODE_GENDER_M'].map({1: 'M', 0: 'F/Other'})
         elif 'CODE_GENDER_F' in X_test_full.columns:
@@ -229,7 +196,6 @@ if __name__ == "__main__":
     else:
         demographics['gender'] = 'Unknown'
 
-    # Family status
     if 'NAME_FAMILY_STATUS_Married' in X_test_full.columns:
         demographics['family_status'] = X_test_full['NAME_FAMILY_STATUS_Married'].map({
             1: 'Married', 0: 'Not Married'
@@ -241,7 +207,6 @@ if __name__ == "__main__":
     else:
         demographics['family_status'] = 'Unknown'
 
-    # Children
     if 'CNT_CHILDREN' in X_test_full.columns:
         demographics['has_children'] = (X_test_full['CNT_CHILDREN'] > 0).map({
             True: 'With Children', False: 'No Children'
@@ -249,7 +214,6 @@ if __name__ == "__main__":
     else:
         demographics['has_children'] = 'Unknown'
 
-    # Education
     education_cols = [c for c in X_test_full.columns if 'NAME_EDUCATION_TYPE' in c]
     if education_cols:
         if 'NAME_EDUCATION_TYPE_Higher_education' in X_test_full.columns:
@@ -266,15 +230,10 @@ if __name__ == "__main__":
         if col not in ['age_years']:
             print(f"  {col}: {demographics[col].nunique()} categories")
 
-    # =============================================================================
-    # 3. PREPARE METRICS DATA
-    # =============================================================================
-
     print("\n" + "=" * 80)
     print("PREPARING FAIRNESS METRICS")
     print("=" * 80)
 
-    # Get predictions and decisions
     y_true = y_test.values
     y_pred_prob = audit_df['predicted_probability'].values
     y_pred_binary = (audit_df['decision'] != 'approve').astype(int)  # 0=approve, 1=review/reject
@@ -283,19 +242,14 @@ if __name__ == "__main__":
     print(f"Predicted high risk rate: {y_pred_binary.mean():.2%}")
     print(f"Approve rate: {(audit_df['decision'] == 'approve').mean():.2%}")
 
-    # =============================================================================
-    # 4. FAIRNESS METRICS BY DEMOGRAPHIC GROUP
-    # =============================================================================
-
     print("\n" + "=" * 80)
     print("FAIRNESS METRICS ANALYSIS")
     print("=" * 80)
 
     fairness_results = []
 
-    # Analyze each demographic attribute
     for demo_col in demographics.columns:
-        if demo_col == 'age_years':  # Skip continuous version
+        if demo_col == 'age_years':
             continue
     
         print(f"\n{'='*80}")
@@ -304,36 +258,31 @@ if __name__ == "__main__":
     
         sensitive_feature = demographics[demo_col]
     
-        # Skip if too few categories or unknown
         if sensitive_feature.nunique() < 2 or 'Unknown' in sensitive_feature.values:
             print(f"  Skipping (insufficient data or unknown values)")
             continue
     
-        # Group-level statistics
         group_stats = []
     
         for group in sensitive_feature.unique():
             mask = sensitive_feature == group
             n = mask.sum()
         
-            if n < 30:  # Skip small groups
+            if n < 30:
                 continue
         
-            # Performance metrics
             group_y_true = y_true[mask]
             group_y_pred_prob = y_pred_prob[mask]
             group_y_pred_binary = y_pred_binary[mask]
             group_decision = audit_df.loc[mask, 'decision']
         
-            # Rates
             actual_default_rate = group_y_true.mean()
             predicted_high_risk_rate = group_y_pred_binary.mean()
             approve_rate = (group_decision == 'approve').mean()
             review_rate = (group_decision == 'review').mean()
             reject_rate = (group_decision == 'reject').mean()
         
-            # Model performance
-            if group_y_true.sum() > 0 and group_y_true.sum() < n:  # Need both classes
+            if group_y_true.sum() > 0 and group_y_true.sum() < n:
                 group_auc = roc_auc_score(group_y_true, group_y_pred_prob)
             else:
                 group_auc = np.nan
@@ -361,7 +310,6 @@ if __name__ == "__main__":
         if len(group_stats) >= 2:
             group_df = pd.DataFrame(group_stats)
         
-            # Calculate disparities
             max_approve = group_df['approve_rate'].max()
             min_approve = group_df['approve_rate'].min()
             approve_disparity = max_approve - min_approve
@@ -376,9 +324,7 @@ if __name__ == "__main__":
             print(f"    Reject rate range: {min_reject:.2%} to {max_reject:.2%}")
             print(f"    Reject rate disparity: {reject_disparity:.2%}")
         
-            # Fairlearn metrics
             try:
-                # Demographic Parity Difference
                 dpd = demographic_parity_difference(
                     y_true, y_pred_binary, sensitive_features=sensitive_feature
                 )
@@ -409,13 +355,7 @@ if __name__ == "__main__":
             
             except Exception as e:
                 print(f"    ⚠️  Error calculating fairness metrics: {str(e)[:50]}")
-        
-            # Save group-level stats
             group_df.to_csv(f"reports/fairness/{demo_col}_group_stats.csv", index=False)
-
-    # =============================================================================
-    # 5. OVERALL FAIRNESS SUMMARY
-    # =============================================================================
 
     print("\n" + "=" * 80)
     print("OVERALL FAIRNESS SUMMARY")
@@ -431,10 +371,8 @@ if __name__ == "__main__":
         fairness_df.to_csv("reports/fairness/fairness_summary.csv", index=False)
         print("\nSaved: reports/fairness/fairness_summary.csv")
     
-        # Visualizations
         print("\nGenerating visualizations...")
     
-        # 1. Approve rate by demographic
         fig, axes = plt.subplots(2, 2, figsize=(14, 10))
         fig.suptitle("Approval Rates by Demographic Group", fontsize=16, y=1.00)
     
@@ -449,11 +387,9 @@ if __name__ == "__main__":
                 if plot_idx < 4:
                     ax = axes[plot_idx // 2, plot_idx % 2]
                 
-                    # Bar plot
                     x_pos = np.arange(len(group_data))
                     bars = ax.bar(x_pos, group_data['approve_rate'] * 100)
                 
-                    # Color by rate (green = high approval, red = low)
                     colors = plt.cm.RdYlGn(group_data['approve_rate'])
                     for bar, color in zip(bars, colors):
                         bar.set_color(color)
@@ -465,14 +401,12 @@ if __name__ == "__main__":
                     ax.grid(axis='y', alpha=0.3)
                     ax.set_ylim(0, max(100, group_data['approve_rate'].max() * 110))
                 
-                    # Add value labels
                     for i, (_, row) in enumerate(group_data.iterrows()):
                         ax.text(i, row['approve_rate'] * 100 + 2, f"{row['approve_rate']*100:.1f}%",
                                ha='center', va='bottom', fontsize=9)
                 
                     plot_idx += 1
     
-        # Remove unused subplots
         for i in range(plot_idx, 4):
             fig.delaxes(axes[i // 2, i % 2])
     
@@ -481,7 +415,6 @@ if __name__ == "__main__":
         plt.close()
         print("Saved: reports/fairness/approval_rates_by_demographic.png")
     
-        # 2. Decision distribution by demographic
         for demo_col in demographics.columns:
             if demo_col == 'age_years':
                 continue
@@ -511,10 +444,6 @@ if __name__ == "__main__":
                 plt.close()
     
         print("Saved: decision distribution plots")
-
-    # =============================================================================
-    # 6. GENERATE FAIRNESS REPORT
-    # =============================================================================
 
     print("\n" + "=" * 80)
     print("GENERATING FAIRNESS REPORT")
@@ -584,14 +513,12 @@ if __name__ == "__main__":
 
     """
         
-            # Table
             report += "| Group | Count | Approve | Review | Reject | Actual Default |\n"
             report += "|---|---|---|---|---|---|\n"
         
             for _, row in group_data.iterrows():
                 report += f"| {row['group']} | {row['count']:,} | {row['approve_rate']:.1%} | {row['review_rate']:.1%} | {row['reject_rate']:.1%} | {row['actual_default_rate']:.1%} |\n"
         
-            # Disparity analysis
             if len(group_data) >= 2:
                 max_approve = group_data['approve_rate'].max()
                 min_approve = group_data['approve_rate'].min()
@@ -679,7 +606,6 @@ if __name__ == "__main__":
     """
 
     if fairness_results:
-        # Overall fairness verdict
         avg_dpd = fairness_df['demographic_parity_diff'].abs().mean()
         max_disparity = fairness_df['approve_disparity'].max()
     

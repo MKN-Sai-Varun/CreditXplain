@@ -5,7 +5,6 @@ from typing import Any, Dict, Tuple
 
 from src.inference import Scorer
 
-
 class PredictionService:
     def __init__(self):
         self.scorer = None
@@ -41,9 +40,7 @@ class PredictionService:
     def get_feature_names(self):
         return self.scorer.features if self.scorer else []
 
-
 _prediction_service = None
-
 
 def get_prediction_service() -> PredictionService:
     global _prediction_service

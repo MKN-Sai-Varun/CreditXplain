@@ -6,11 +6,6 @@ import lightgbm as lgb
 from sklearn.model_selection import StratifiedKFold
 from sklearn.metrics import roc_auc_score, average_precision_score, log_loss
 
-
-# ============================================================
-# CONFIG
-# ============================================================
-
 TRAIN_X = "data/processed/X_train.csv"
 TRAIN_Y = "data/processed/y_train.csv"
 TEST_X = "data/processed/X_test.csv"
@@ -20,11 +15,6 @@ MODEL_DIR = "models"
 
 N_SPLITS = 5
 RANDOM_STATE = 42
-
-
-# ============================================================
-# LOAD DATA
-# ============================================================
 
 print("=" * 80)
 print("5-FOLD LIGHTGBM OOF BASELINE")
@@ -47,11 +37,6 @@ print(f"X_test  : {X_test.shape}")
 
 print(f"\nPositive rate: {y.mean():.6f} ({y.mean() * 100:.4f}%)")
 
-
-# ============================================================
-# BASIC CLEANUP
-# ============================================================
-
 if "DAYS_BIRTH" in X.columns:
     X = X.drop(columns=["DAYS_BIRTH"])
 
@@ -61,11 +46,6 @@ if "DAYS_BIRTH" in X_test.columns:
 print("\nAfter preprocessing")
 print(f"X_train : {X.shape}")
 print(f"X_test  : {X_test.shape}")
-
-
-# ============================================================
-# LIGHTGBM PARAMETERS
-# ============================================================
 
 params = {
     "objective": "binary",
@@ -92,11 +72,6 @@ params = {
     "random_state": RANDOM_STATE
 }
 
-
-# ============================================================
-# CROSS VALIDATION
-# ============================================================
-
 skf = StratifiedKFold(
     n_splits=N_SPLITS,
     shuffle=True,
@@ -113,11 +88,6 @@ feature_importance_gain = pd.DataFrame(
 feature_importance_gain["importance"] = 0.0
 
 fold_results = []
-
-
-# ============================================================
-# TRAIN FOLDS
-# ============================================================
 
 for fold, (train_idx, valid_idx) in enumerate(skf.split(X, y), 1):
 
@@ -158,10 +128,6 @@ for fold, (train_idx, valid_idx) in enumerate(skf.split(X, y), 1):
         ]
     )
 
-    # --------------------------------------------------------
-    # VALIDATION PREDICTIONS
-    # --------------------------------------------------------
-
     valid_pred = model.predict_proba(
         X_valid_fold
     )[:, 1]
@@ -194,25 +160,13 @@ for fold, (train_idx, valid_idx) in enumerate(skf.split(X, y), 1):
         "logloss": fold_logloss
     })
 
-    # --------------------------------------------------------
-    # OOF PREDICTIONS
-    # --------------------------------------------------------
-
     oof_predictions[valid_idx] = valid_pred
-
-    # --------------------------------------------------------
-    # TEST PREDICTIONS
-    # --------------------------------------------------------
 
     test_pred = model.predict_proba(
         X_test
     )[:, 1]
 
     test_predictions += test_pred / N_SPLITS
-
-    # --------------------------------------------------------
-    # FEATURE IMPORTANCE
-    # --------------------------------------------------------
 
     fold_importance = pd.DataFrame({
         "feature": X.columns,
@@ -226,11 +180,6 @@ for fold, (train_idx, valid_idx) in enumerate(skf.split(X, y), 1):
     feature_importance_gain["importance"] += (
         fold_importance["importance"] / N_SPLITS
     )
-
-
-# ============================================================
-# OVERALL OOF METRICS
-# ============================================================
 
 overall_auc = roc_auc_score(
     y,
@@ -246,7 +195,6 @@ overall_logloss = log_loss(
     y,
     oof_predictions
 )
-
 
 print("\n" + "=" * 80)
 print("FINAL 5-FOLD OOF RESULTS")
@@ -296,11 +244,6 @@ print(
     f"{overall_logloss:.6f}"
 )
 
-
-# ============================================================
-# FEATURE IMPORTANCE
-# ============================================================
-
 feature_importance_gain = (
     feature_importance_gain
     .sort_values(
@@ -325,16 +268,9 @@ print(
     .to_string()
 )
 
-
-# ============================================================
-# SAVE OUTPUTS
-# ============================================================
-
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 os.makedirs(MODEL_DIR, exist_ok=True)
 
-
-# OOF predictions
 oof_df = pd.DataFrame({
     "target": y.values,
     "oof_prediction": oof_predictions
@@ -350,8 +286,6 @@ oof_df.to_csv(
     index=False
 )
 
-
-# Test predictions
 test_pred_df = pd.DataFrame({
     "prediction": test_predictions
 })
@@ -366,8 +300,6 @@ test_pred_df.to_csv(
     index=False
 )
 
-
-# Feature importance
 importance_path = os.path.join(
     OUTPUT_DIR,
     "lgbm_cv_feature_importance.csv"
@@ -377,8 +309,6 @@ feature_importance_gain.to_csv(
     importance_path
 )
 
-
-# Fold metrics
 fold_path = os.path.join(
     OUTPUT_DIR,
     "lgbm_cv_results.csv"
@@ -388,11 +318,6 @@ fold_df.to_csv(
     fold_path,
     index=False
 )
-
-
-# ============================================================
-# FINAL SUMMARY
-# ============================================================
 
 print("\n" + "=" * 80)
 print("FILES SAVED")

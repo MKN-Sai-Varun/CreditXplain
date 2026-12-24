@@ -13,7 +13,6 @@ from src.decision import decide_one
 
 ROOT = Path(__file__).resolve().parents[1]
 
-
 class Scorer:
     def __init__(self, model_path=None, card_path=None, defaults_path=None):
         model_path = model_path or ROOT / "models" / "final_lgbm.pkl"

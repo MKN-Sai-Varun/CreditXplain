@@ -25,12 +25,10 @@ BASE = {
     "AMT_REQ_CREDIT_BUREAU_YEAR": 3.0,
 }
 
-
 def test_no_wait_changes_nothing():
     r = _pass_time(BASE, 0)
     assert r == BASE
-    assert r is not BASE   # a copy, so callers can modify it safely
-
+    assert r is not BASE
 
 def test_days_fields_grow_but_age_does_not():
     r = _pass_time(BASE, 6)
@@ -41,39 +39,33 @@ def test_days_fields_grow_but_age_does_not():
     assert r["AGE_YEARS"] == BASE["AGE_YEARS"]
     assert r["OWN_CAR_AGE"] == pytest.approx(5.5)
 
-
 def test_recent_enquiries_move_to_year_window():
     r = _pass_time(BASE, 3)
     for col in ("HOUR", "DAY", "WEEK", "MON", "QRT"):
         assert r["AMT_REQ_CREDIT_BUREAU_" + col] == 0.0
-    assert r["AMT_REQ_CREDIT_BUREAU_YEAR"] == 3.0 + 4.0   # 1 + 1 + 2 recent moved in
-
+    assert r["AMT_REQ_CREDIT_BUREAU_YEAR"] == 3.0 + 4.0
 
 def test_all_enquiries_gone_after_a_year():
     r = _pass_time(BASE, 12)
     assert all(r[c] == 0.0 for c in r if c.startswith("AMT_REQ_CREDIT_BUREAU_"))
 
-
 def test_no_tenure_gain_when_not_employed():
     r = _pass_time({**BASE, "IS_EMPLOYED_ANOMALY": 1}, 12)
     assert r["DAYS_EMPLOYED"] == BASE["DAYS_EMPLOYED"]
-
 
 def test_car_age_unchanged_without_a_car_and_missing_values_kept():
     r = _pass_time({**BASE, "FLAG_OWN_CAR_Y": 0.0, "DAYS_ID_PUBLISH": float("nan")}, 6)
     assert r["OWN_CAR_AGE"] == BASE["OWN_CAR_AGE"]
     assert math.isnan(r["DAYS_ID_PUBLISH"])
 
-
 def test_original_record_not_modified():
     before = dict(BASE)
     _pass_time(BASE, 12)
     assert BASE == before
 
-
 def test_search_space_respects_preferences():
     full = _search_space((), 0.5, 12)
-    assert full[0] == (1.0, 1.0, 1.0, 0)          # unchanged applicant first
+    assert full[0] == (1.0, 1.0, 1.0, 0)
     assert len(full) == 8 * 5 * 4 * 4
 
     no_wait = _search_space(("wait",), 0.5, 12)
@@ -86,7 +78,6 @@ def test_search_space_respects_preferences():
     nothing = _search_space(("credit", "income", "tenure", "wait"), 0.5, 12)
     assert nothing == [(1.0, 1.0, 1.0, 0)]
 
-
 @pytest.mark.parametrize("bad", [{"locked": ("savings",)}, {"max_loan_reduction": 0.8},
                                  {"max_loan_reduction": -0.1}])
 def test_search_space_rejects_bad_preferences(bad):
@@ -94,22 +85,20 @@ def test_search_space_rejects_bad_preferences(bad):
     with pytest.raises(ValueError):
         _search_space(args["locked"], args["max_loan_reduction"], args["max_wait_months"])
 
-
 def test_dominance_rule():
     from src.recourse import _dominates
     loan_only = (0.87, 1.0, 0.8, 0)
     same_plus_wait = (0.87, 1.0, 0.8, 3)
-    assert _dominates(loan_only, same_plus_wait)          # asks for strictly less
+    assert _dominates(loan_only, same_plus_wait)
     assert not _dominates(same_plus_wait, loan_only)
-    assert not _dominates(loan_only, loan_only)            # an option never removes itself
-    assert not _dominates((0.8, 1.0, 1.0, 0), (0.9, 1.0, 0.8, 0))   # trade-off: neither dominates
-
+    assert not _dominates(loan_only, loan_only)
+    assert not _dominates((0.8, 1.0, 1.0, 0), (0.9, 1.0, 0.8, 0))
 
 def test_merge_puts_checked_options_first_and_fills_gaps():
     from src.recourse import merge_options
     robust = [{"levers": ["credit", "tenure"], "cost": 0.3}]
     standard = [{"levers": ["credit"], "cost": 0.1},
-                {"levers": ["credit", "tenure"], "cost": 0.2},   # same combination as the robust one: dropped
+                {"levers": ["credit", "tenure"], "cost": 0.2},
                 {"levers": ["income"], "cost": 0.4}]
     out = merge_options(robust, standard, n=3)
     assert [o["levers"] for o in out] == [["credit", "tenure"], ["credit"], ["income"]]

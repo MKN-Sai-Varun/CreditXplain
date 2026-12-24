@@ -16,11 +16,9 @@ from sklearn.utils import check_random_state
 DEFAULT_K = 25
 DEFAULT_SAMPLES = 5000
 
-
 def top_gain_features(model, features, k=DEFAULT_K):
     gain = pd.Series(model.feature_importance("gain"), index=model.feature_name())
     return list(gain.reindex(features).fillna(0).sort_values(ascending=False).index[:k])
-
 
 class LocalLime:
     def __init__(self, model, features, background, k=DEFAULT_K, num_samples=DEFAULT_SAMPLES):

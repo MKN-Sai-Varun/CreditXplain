@@ -32,7 +32,6 @@ SIGNATURES = {
     "image/jpeg": (b"\xff\xd8\xff",),
 }
 
-
 def _application_for(db: Session, application_id: int, user: User) -> Application:
     application = db.query(Application).filter(Application.id == application_id).first()
     if not application:
@@ -42,10 +41,8 @@ def _application_for(db: Session, application_id: int, user: User) -> Applicatio
                             detail="Not authorized to access this application")
     return application
 
-
 def _path(doc: Document) -> Path:
     return Path(settings.UPLOAD_DIR) / str(doc.application_id) / doc.stored_name
-
 
 @router.post("/{application_id}/documents", response_model=DocumentResponse,
              status_code=status.HTTP_201_CREATED)
@@ -110,7 +107,6 @@ async def upload_document(
     db.refresh(doc)
     return doc
 
-
 @router.get("/{application_id}/documents", response_model=DocumentsOverview)
 def list_documents(
     application_id: int,
@@ -120,7 +116,6 @@ def list_documents(
     """Documents uploaded so far, and what officers have asked for"""
     application = _application_for(db, application_id, current_user)
     return {"requests": document_requests(application), "documents": list(application.documents)}
-
 
 @router.get("/{application_id}/documents/{document_id}")
 def download_document(

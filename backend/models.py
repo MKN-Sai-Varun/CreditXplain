@@ -39,10 +39,8 @@ class Application(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     
-    # Application data (JSON for flexibility)
     features_json = Column(JSON, nullable=False)
     
-    # Requested repayment period
     tenure_months = Column(Integer, default=12, nullable=False)
 
     # What the applicant can change if not approved (see RecoursePreferences)
@@ -51,14 +49,11 @@ class Application(Base):
     # Guardian applying with an applicant under 18 (see eligibility_service)
     guardian = Column(JSON, nullable=True)
 
-    # Status
     status = Column(Enum(ApplicationStatus), default=ApplicationStatus.SUBMITTED, nullable=False)
     
-    # Timestamps
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
-    # Relationships
     user = relationship("User", back_populates="applications")
     decision = relationship("Decision", back_populates="application", uselist=False)
     audit_logs = relationship("AuditLog", back_populates="application")
@@ -70,7 +65,6 @@ class Decision(Base):
     id = Column(Integer, primary_key=True, index=True)
     application_id = Column(Integer, ForeignKey("applications.id"), unique=True, nullable=False)
     
-    # Decision details
     decision = Column(Enum(DecisionType), nullable=False)
     probability = Column(Float, nullable=False)
     approve_threshold = Column(Float, nullable=False)
@@ -79,10 +73,8 @@ class Decision(Base):
     # Eligibility rules that applied and the model's own band (see eligibility_service)
     eligibility = Column(JSON, nullable=True)
     
-    # Timestamps
     created_at = Column(DateTime, default=datetime.utcnow)
     
-    # Relationships
     application = relationship("Application", back_populates="decision")
     explanation = relationship("Explanation", back_populates="decision", uselist=False)
     loan_terms = relationship("LoanTerms", back_populates="decision", uselist=False)
@@ -93,15 +85,12 @@ class Explanation(Base):
     id = Column(Integer, primary_key=True, index=True)
     decision_id = Column(Integer, ForeignKey("decisions.id"), unique=True, nullable=False)
     
-    # Explanation data
-    shap_values = Column(JSON)  # SHAP feature importance
-    lime_explanation = Column(JSON)  # LIME local explanation
-    counterfactuals = Column(JSON)  # Counterfactual recommendations
+    shap_values = Column(JSON)
+    lime_explanation = Column(JSON)
+    counterfactuals = Column(JSON)
     
-    # Timestamps
     created_at = Column(DateTime, default=datetime.utcnow)
     
-    # Relationships
     decision = relationship("Decision", back_populates="explanation")
 
 class LoanTerms(Base):
@@ -110,17 +99,14 @@ class LoanTerms(Base):
     id = Column(Integer, primary_key=True, index=True)
     decision_id = Column(Integer, ForeignKey("decisions.id"), unique=True, nullable=False)
     
-    # Loan details
     loan_amount = Column(Float, nullable=False)
-    interest_rate = Column(Float, nullable=False)  # Annual rate
+    interest_rate = Column(Float, nullable=False)
     tenure_months = Column(Integer, nullable=False)
     monthly_emi = Column(Float, nullable=False)
     total_payable = Column(Float, nullable=False)
     
-    # Timestamps
     created_at = Column(DateTime, default=datetime.utcnow)
     
-    # Relationships
     decision = relationship("Decision", back_populates="loan_terms")
 
 class AuditLog(Base):
@@ -130,16 +116,13 @@ class AuditLog(Base):
     application_id = Column(Integer, ForeignKey("applications.id"), nullable=False)
     officer_id = Column(Integer, ForeignKey("users.id"))
     
-    # Action details
     action = Column(String(50), nullable=False)  # "approved", "rejected", "requested_documents"
     justification = Column(Text)
     previous_status = Column(String(50))
     new_status = Column(String(50))
     
-    # Timestamps
     timestamp = Column(DateTime, default=datetime.utcnow)
     
-    # Relationships
     application = relationship("Application", back_populates="audit_logs")
     officer = relationship("User", back_populates="audit_logs")
 
@@ -150,7 +133,7 @@ class Document(Base):
     application_id = Column(Integer, ForeignKey("applications.id"), nullable=False, index=True)
     uploaded_by = Column(Integer, ForeignKey("users.id"), nullable=False)
 
-    doc_type = Column(String(50), nullable=False)        # e.g. "income_proof", "id_proof"
+    doc_type = Column(String(50), nullable=False)
     original_name = Column(String(255), nullable=False)
     stored_name = Column(String(64), unique=True, nullable=False)
     content_type = Column(String(100), nullable=False)
@@ -160,20 +143,16 @@ class Document(Base):
 
     application = relationship("Application", back_populates="documents")
 
-
 class FairnessMetric(Base):
     __tablename__ = "fairness_metrics"
     
     id = Column(Integer, primary_key=True, index=True)
     
-    # Metrics
-    age_dpd = Column(Float)  # Demographic Parity Difference for age
-    children_dpd = Column(Float)  # DPD for family status
-    metrics_json = Column(JSON)  # Full metrics breakdown
+    age_dpd = Column(Float)
+    children_dpd = Column(Float)
+    metrics_json = Column(JSON)
     
-    # Alert flags
-    has_alert = Column(Integer, default=0)  # 1 if any metric exceeds threshold
+    has_alert = Column(Integer, default=0)
     alert_message = Column(Text)
     
-    # Timestamps
     calculated_at = Column(DateTime, default=datetime.utcnow)

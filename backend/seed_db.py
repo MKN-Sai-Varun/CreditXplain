@@ -13,15 +13,12 @@ def seed_demo_users():
     db = SessionLocal()
     
     try:
-        # Check if users already exist
         existing_applicant = db.query(User).filter(User.email == "applicant@creditxplain.com").first()
         existing_officer = db.query(User).filter(User.email == "officer@creditxplain.com").first()
         
         if existing_applicant and existing_officer:
             print("✓ Demo users already exist")
             return
-        
-        # Create demo applicant
         if not existing_applicant:
             applicant = User(
                 email="applicant@creditxplain.com",
@@ -31,8 +28,6 @@ def seed_demo_users():
             )
             db.add(applicant)
             print("✓ Created demo applicant: applicant@creditxplain.com / password123")
-        
-        # Create demo officer
         if not existing_officer:
             officer = User(
                 email="officer@creditxplain.com",

@@ -67,10 +67,8 @@ BAND = {"approve": 0, "review": 1, "reject": 2}
 PROFILE_COLUMNS = ["AMT_INCOME_TOTAL", "AMT_CREDIT", "AMT_ANNUITY", "AMT_GOODS_PRICE"]
 K_NEIGHBOURS = 5
 
-
 def profile_matrix(df):
     return np.log(df[PROFILE_COLUMNS].to_numpy(dtype=float).clip(min=1.0))
-
 
 class Plausibility:
     def __init__(self, reference, mean, std, threshold):
@@ -89,9 +87,7 @@ class Plausibility:
         z = np.load(path)
         return cls(z["reference"], z["mean"], z["std"], z["threshold"])
 
-
 _plausibility = None
-
 
 def default_plausibility():
     global _plausibility
@@ -99,15 +95,12 @@ def default_plausibility():
         _plausibility = Plausibility.load() or False
     return _plausibility or None
 
-
 def _logit(p):
     p = np.clip(np.asarray(p, dtype=float), 1e-12, 1 - 1e-12)
     return np.log(p / (1 - p))
 
-
 def _shift(cutoff, margin):
     return float(1 / (1 + np.exp(-(_logit(cutoff) - margin))))
-
 
 def apply_changes(raw, changes):
     """Applies a recourse to a raw applicant dict (derived ratios get recomputed)."""
@@ -117,11 +110,9 @@ def apply_changes(raw, changes):
             out[ch["feature"]] = ch["recommended"]
     return out
 
-
 def _present(row, col):
     v = row.get(col)
     return v is not None and not (isinstance(v, float) and np.isnan(v))
-
 
 def _pass_time(row, months):
     """The applicant's record after `months` with the same job and no new credit applications."""
@@ -147,7 +138,6 @@ def _pass_time(row, months):
         r[ENQUIRY_YEAR] = 0.0 if months >= 12 else r[ENQUIRY_YEAR] + recent
     return r
 
-
 def _candidate(base, c, i, a, w=0):
     r = _pass_time(base, w)
     r["AMT_CREDIT"] = base["AMT_CREDIT"] * c
@@ -159,15 +149,12 @@ def _candidate(base, c, i, a, w=0):
         r["CREDIT_INCOME_RATIO"] = r["AMT_CREDIT"] / r["AMT_INCOME_TOTAL"]
     return r
 
-
 def _levers(c, i, a, w=0):
     return tuple(name for name, on in (("credit", c < 1), ("income", i > 1),
                                        ("tenure", a < 1), ("wait", w > 0)) if on)
 
-
 def _cost(c, i, a, w=0):
     return (1 - c) + (i - 1) + (1 - a) + TIME_COST_PER_MONTH * w
-
 
 class _Evaluator:
     """Scores candidate scale tuples (credit, income, installment[, wait months]) for one applicant."""
@@ -188,11 +175,9 @@ class _Evaluator:
         ens = self.ensemble.bands(X) if self.ensemble is not None else None
         return rows, probs, bands, robust, dist, ens
 
-
 def _agreeing(ens, base_band):
     """How many retrained models put each candidate in a better band."""
     return (ens < base_band).sum(axis=0)
-
 
 def _qualifies(robust, dist, base_band, plaus, ens=None, min_agree=None):
     ok = robust < base_band
@@ -202,7 +187,6 @@ def _qualifies(robust, dist, base_band, plaus, ens=None, min_agree=None):
         ok &= _agreeing(ens, base_band) >= min_agree
     return ok
 
-
 TIME_LABELS = {
     "DAYS_EMPLOYED": "Days in current job",
     "DAYS_REGISTRATION": "Days since registration change",
@@ -211,7 +195,6 @@ TIME_LABELS = {
     "OWN_CAR_AGE": "Car age (years)",
     ENQUIRY_YEAR: "Credit enquiries in the last year",
 }
-
 
 def _describe(base, scales, row, p_before, p_after, band, cost, margin_left, dist, plaus):
     c, i, a, w = (tuple(scales) + (0,))[:4]
@@ -253,7 +236,6 @@ def _describe(base, scales, row, p_before, p_after, band, cost, margin_left, dis
         "plausibility_distance": None if not plaus else float(dist),
     }
 
-
 def _change(feature, label, original, recommended, lever, display_sign=1):
     out = {
         "feature": feature,
@@ -267,12 +249,10 @@ def _change(feature, label, original, recommended, lever, display_sign=1):
         out["display_recommended"] = float(recommended) * display_sign
     return out
 
-
 def _dominates(a, b):
     """True if option a asks for no more than option b on every lever (and is a different option)."""
     (ca, ia, aa, wa), (cb, ib, ab, wb) = a, b
     return a != b and ca >= cb and ia <= ib and aa >= ab and wa <= wb
-
 
 def _search_space(locked, max_loan_reduction, max_wait_months):
     locked = set(locked or ())
@@ -286,7 +266,6 @@ def _search_space(locked, max_loan_reduction, max_wait_months):
     tenure = [1.0] if "tenure" in locked else INSTALMENT_SCALES
     wait = [0] if "wait" in locked else [m for m in WAIT_MONTHS if m <= max_wait_months]
     return list(itertools.product(credit, income, tenure, wait))
-
 
 def find_recourse(scorer, raw, n=3, margin=DEFAULT_MARGIN, plausibility="default", refine=True,
                   locked=(), max_loan_reduction=0.5, max_wait_months=12, ensemble=None, min_agree=None):
@@ -351,7 +330,6 @@ def find_recourse(scorer, raw, n=3, margin=DEFAULT_MARGIN, plausibility="default
         options.append(opt)
     return options
 
-
 def explain_change(scorer, shap_explainer, raw, option, top=3, only_changed=True):
     """
     Which model features moved the score most when the option is applied (SHAP, log-odds).
@@ -368,7 +346,6 @@ def explain_change(scorer, shap_explainer, raw, option, top=3, only_changed=True
     order = [j for j in np.argsort(-np.abs(delta)) if delta[j] != 0][:top]
     return [{"feature": X.columns[j], "delta": float(delta[j])} for j in order]
 
-
 def merge_options(robust, standard, n=3):
     """
     Options that passed the retraining check first, then standard options for
@@ -383,7 +360,6 @@ def merge_options(robust, standard, n=3):
             out.append({**o, "retrain_check_passed": False})
             seen.add(tuple(o["levers"]))
     return out[:n]
-
 
 def find_recourse_hybrid(scorer, raw, ensemble, n=3, **kwargs):
     """

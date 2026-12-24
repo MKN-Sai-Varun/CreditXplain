@@ -10,7 +10,6 @@ FEATURES = {
     "AMT_ANNUITY": 25000, "DAYS_BIRTH": -12000, "EXT_SOURCE_2": 0.55, "EXT_SOURCE_3": 0.5,
 }
 
-
 def test_predict_then_read_back(client, applicant_headers):
     r = client.post("/api/applications/", json={"features": FEATURES}, headers=applicant_headers)
     app_id = r.json()["id"]
@@ -26,7 +25,6 @@ def test_predict_then_read_back(client, applicant_headers):
     shap_rows = d.json()["explanation"]["shap_values"]
     assert len(shap_rows) > 0
     assert {"feature", "value", "feature_value"} <= set(shap_rows[0])
-
 
 def test_cannot_predict_twice(client, applicant_headers):
     app_id = client.post("/api/applications/", json={"features": FEATURES},
@@ -56,7 +54,6 @@ def test_approved_prediction_uses_requested_tenure(client, applicant_headers):
     terms = client.get(f"/api/applications/{app_id}", headers=applicant_headers).json()["loan_terms"]
     assert terms["tenure_months"] == 48
     assert terms["loan_amount"] == pytest.approx(raw["AMT_CREDIT"])
-
 
 def test_explanation_rows_carry_plain_language_labels(client, applicant_headers):
     app_id = client.post("/api/applications/", json={"features": FEATURES}, headers=applicant_headers).json()["id"]

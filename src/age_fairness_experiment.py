@@ -44,10 +44,8 @@ FROM_AGE = ["EMPLOYMENT_AGE_RATIO", "AGE_MINUS_EMPLOYMENT", "REGISTRATION_AGE_RA
 AGE_BINS = [0, 25, 35, 45, 55, 100]
 AGE_LABELS = ["<25", "25-35", "35-45", "45-55", "55+"]   # the bands of src/fairness_audit.py
 
-
 def age_bands(age_years):
     return pd.cut(pd.Series(age_years), bins=AGE_BINS, labels=AGE_LABELS).astype(str).values
-
 
 def group_table(y, probs, bands, groups):
     """Per group: size, actual default rate, decision rates, AUC, equal-opportunity rate, default rate when approved."""
@@ -62,7 +60,7 @@ def group_table(y, probs, bands, groups):
             "group": g,
             "n": int(m.sum()),
             "actual_default_rate": round(float(yg.mean()), 4),
-            "mean_predicted_risk": round(float(probs[m].mean()), 4),   # calibration: close to the actual rate?
+            "mean_predicted_risk": round(float(probs[m].mean()), 4),
             "approve_rate": round(float(approved.mean()), 4),
             "review_rate": round(float((bg == "review").mean()), 4),
             "reject_rate": round(float((bg == "reject").mean()), 4),
@@ -71,7 +69,6 @@ def group_table(y, probs, bands, groups):
             "default_rate_among_approved": round(float(yg[approved].mean()), 4) if approved.any() else None,
         })
     return rows
-
 
 def gaps(rows):
     """Largest difference between groups: approve rate (demographic parity) and approve rate among repaid."""
@@ -82,7 +79,6 @@ def gaps(rows):
             "equal_opportunity_difference": spread("approve_rate_among_repaid"),
             "actual_default_rate_spread": spread("actual_default_rate")}
 
-
 def per_group_cutoffs(val_probs, val_groups, approve_rate, reject_rate):
     """Cutoffs per group so that, on validation, each group is approved and rejected at the given rates."""
     out = {}
@@ -91,14 +87,12 @@ def per_group_cutoffs(val_probs, val_groups, approve_rate, reject_rate):
         out[g] = (float(np.quantile(p, approve_rate)), float(np.quantile(p, 1 - reject_rate)))
     return out
 
-
 def decide_per_group(probs, groups, cutoffs):
     bands = np.empty(len(probs), dtype=object)
     for g, (a, r) in cutoffs.items():
         m = np.asarray(groups) == g
         bands[m] = decide(np.asarray(probs)[m], a, r)
     return bands
-
 
 def summary(name, y, probs, bands, groups, cutoffs, extra=None):
     rows = group_table(y, probs, bands, groups)
@@ -117,14 +111,12 @@ def summary(name, y, probs, bands, groups, cutoffs, extra=None):
         **(extra or {}),
     }
 
-
 def train(features, X_fit, y_fit, X_val, y_val, threads):
     params = {**LGBM_PARAMS, "n_jobs": threads}
     fit = lgb.Dataset(X_fit[features], label=y_fit)
     val = lgb.Dataset(X_val[features], label=y_val, reference=fit)
     return lgb.train(params, fit, num_boost_round=2000, valid_sets=[val],
                      callbacks=[lgb.early_stopping(EARLY_STOPPING_ROUNDS, verbose=False)])
-
 
 def proxy_check(features, X_fit, age_fit, X_test, age_test, threads, n_fit=60000):
     """How well the remaining features predict age (R², mean absolute error in years)."""
@@ -135,7 +127,6 @@ def proxy_check(features, X_fit, age_fit, X_test, age_test, threads, n_fit=60000
     pred = reg.predict(X_test[features])
     return {"r2": round(float(r2_score(age_test, pred)), 4),
             "mean_absolute_error_years": round(float(mean_absolute_error(age_test, pred)), 2)}
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -219,7 +210,6 @@ def main():
               f"DPD {v['demographic_parity_difference']:.3f}  EOD {v['equal_opportunity_difference']:.3f}  "
               f"default|approved {v['default_rate_among_approved']:.4f}")
     print("proxy:", proxy)
-
 
 if __name__ == "__main__":
     main()

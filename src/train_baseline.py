@@ -54,7 +54,6 @@ y_test.to_csv("data/processed/y_test.csv", index=False)
 
 X_train_res, y_train_res = SMOTE(random_state=42).fit_resample(X_train, y_train)
 
-
 def best_f1_threshold(y_true, probs):
     precisions, recalls, thresholds = precision_recall_curve(y_true, probs)
     f1s = 2 * precisions * recalls / (precisions + recalls + 1e-9)

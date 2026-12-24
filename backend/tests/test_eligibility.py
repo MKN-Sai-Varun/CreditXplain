@@ -17,25 +17,20 @@ GUARDIAN = {"full_name": "Parent", "relationship": "parent", "age": 45, "yearly_
             "income_type": "Working", "years_employed": 10}
 PDF = b"%PDF-1.4\n%test document\n"
 
-
-# ---------------------------------------------------------------- the rules
-
 def test_adult_with_income_has_no_rules():
     e = el.check(ADULT)
     assert e["rules"] == [] and e["automatic_approval"] and e["assessed_on"] == "applicant"
     assert el.assessed_features(ADULT, None) == ADULT
 
-
 def test_minor_is_assessed_on_the_guardian():
     e = el.check(MINOR, GUARDIAN)
-    assert [r["code"] for r in e["rules"]] == ["minor"]       # guardian has an income
+    assert [r["code"] for r in e["rules"]] == ["minor"]
     assert e["assessed_on"] == "guardian" and not e["automatic_approval"]
     assert e["required_documents"] == ["guardian_id_proof", "guardian_income_proof"]
     f = el.assessed_features(MINOR, GUARDIAN)
     assert f["AMT_INCOME_TOTAL"] == 300000 and f["NAME_INCOME_TYPE"] == "Working"
     assert f["DAYS_BIRTH"] == -round(45 * 365.25) and f["DAYS_EMPLOYED"] == -round(10 * 365.25)
     assert f["AMT_CREDIT"] == MINOR["AMT_CREDIT"]
-
 
 def test_guardian_replaces_one_hot_and_derived_columns():
     raw = {**MINOR, "AGE_YEARS": 16.0, "CREDIT_INCOME_RATIO": 99.0, "NAME_INCOME_TYPE_Student": 1}
@@ -44,11 +39,9 @@ def test_guardian_replaces_one_hot_and_derived_columns():
     assert "AGE_YEARS" not in f and "CREDIT_INCOME_RATIO" not in f and "NAME_INCOME_TYPE_Student" not in f
     assert el.income_type(raw) == "Student"
 
-
 def test_minor_with_guardian_without_income_gets_both_rules():
     e = el.check(MINOR, {**GUARDIAN, "yearly_income": 0, "income_type": "Unemployed"})
     assert [r["code"] for r in e["rules"]] == ["minor", "no_income"]
-
 
 @pytest.mark.parametrize("change", [{"AMT_INCOME_TOTAL": 0}, {"NAME_INCOME_TYPE": "Student"},
                                     {"NAME_INCOME_TYPE": "Unemployed"}, {"AMT_INCOME_TOTAL": None}])
@@ -57,7 +50,6 @@ def test_no_income_removes_automatic_approval(change):
     assert [r["code"] for r in e["rules"]] == ["no_income"]
     assert e["assessed_on"] == "applicant"
 
-
 def test_rules_only_remove_automatic_approval():
     blocked = el.check({**ADULT, "NAME_INCOME_TYPE": "Student"})
     assert el.route("APPROVE", blocked) == "REVIEW"
@@ -65,18 +57,14 @@ def test_rules_only_remove_automatic_approval():
     assert el.route("REJECT", blocked) == "REJECT"
     assert el.route("APPROVE", el.check(ADULT)) == "APPROVE"
     assert el.recourse_applies("REJECT", blocked)
-    assert not el.recourse_applies("REVIEW", blocked)          # automatic approval is out of reach
+    assert not el.recourse_applies("REVIEW", blocked)
     assert el.recourse_applies("REVIEW", el.check(ADULT))
-
 
 def test_age_boundary_and_missing_age():
     assert not el.is_minor({"DAYS_BIRTH": -round(18 * 365.25)})
     assert not el.is_minor({"DAYS_BIRTH": -6574})              # what the form sends for age 18
     assert el.is_minor({"DAYS_BIRTH": -round(17.9 * 365.25)})
     assert not el.is_minor({}) and el.applicant_age({"DAYS_BIRTH": 5}) is None
-
-
-# ---------------------------------------------------------------- through the API
 
 def test_minor_needs_guardian(client, applicant_headers):
     r = client.post("/api/applications/", json={"features": MINOR}, headers=applicant_headers)
@@ -87,7 +75,6 @@ def test_minor_needs_guardian(client, applicant_headers):
     detail = client.get(f"/api/applications/{r.json()['id']}", headers=applicant_headers).json()
     assert detail["guardian"]["full_name"] == "Parent"
 
-
 @pytest.mark.parametrize("bad", [{"age": 16}, {"relationship": "friend"}, {"income_type": "Lottery"},
                                  {"yearly_income": -1}])
 def test_guardian_validation(client, applicant_headers, bad):
@@ -95,12 +82,10 @@ def test_guardian_validation(client, applicant_headers, bad):
                     headers=applicant_headers)
     assert r.status_code == 422
 
-
 def test_guardian_ignored_for_adults(client, applicant_headers):
     r = client.post("/api/applications/", json={"features": ADULT, "guardian": GUARDIAN}, headers=applicant_headers)
     assert r.status_code == 201
     assert client.get(f"/api/applications/{r.json()['id']}", headers=applicant_headers).json()["guardian"] is None
-
 
 def test_officer_needs_guardian_documents_to_approve_a_minor(client, applicant_headers, officer_headers,
                                                              scored_application):
@@ -117,9 +102,7 @@ def test_officer_needs_guardian_documents_to_approve_a_minor(client, applicant_h
         assert up.status_code == 201, up.text
     assert act().status_code == 200
 
-
 DATA = ["models/final_lgbm.pkl", "data/processed/X_test.csv", "data/processed/X_test_fe_v2.csv"]
-
 
 @pytest.mark.skipif(not all(Path(p).exists() for p in DATA), reason="model/data missing")
 def test_real_decision_for_minor_and_no_income(client, applicant_headers, officer_headers):

@@ -15,7 +15,6 @@ from src.robustness import Ensemble
 
 SEARCH_MODELS = range(1, 6)
 
-
 class CounterfactualService:
     def __init__(self):
         self.ps = get_prediction_service()
@@ -46,9 +45,7 @@ class CounterfactualService:
             print(f"⚠ Counterfactual generation failed: {e}")
             return []
 
-
 _counterfactual_service = None
-
 
 def get_counterfactual_service() -> CounterfactualService:
     global _counterfactual_service

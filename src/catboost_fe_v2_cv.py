@@ -7,7 +7,6 @@ from sklearn.metrics import roc_auc_score, average_precision_score, log_loss
 
 from catboost import CatBoostClassifier
 
-
 TRAIN_PATH = "data/processed/X_train_fe_v2.csv"
 TEST_PATH = "data/processed/X_test_fe_v2.csv"
 TARGET_PATH = "data/processed/y_train.csv"
@@ -29,12 +28,10 @@ print("X_train :", X.shape)
 print("X_test  :", X_test.shape)
 print("Positive rate :", y.mean())
 
-# Drop highly redundant raw age representation
 if "DAYS_BIRTH" in X.columns:
     X = X.drop(columns=["DAYS_BIRTH"])
     X_test = X_test.drop(columns=["DAYS_BIRTH"])
 
-# Make sure train/test columns are identical
 X_test = X_test[X.columns]
 
 print("Features used :", X.shape[1])
@@ -129,11 +126,6 @@ for fold, (train_idx, valid_idx) in enumerate(skf.split(X, y), 1):
 
     feature_importance_list.append(fold_importance)
 
-
-# ============================================================
-# FINAL RESULTS
-# ============================================================
-
 fold_results_df = pd.DataFrame(fold_results)
 
 mean_auc = fold_results_df["roc_auc"].mean()
@@ -155,11 +147,6 @@ print(f"OOF ROC-AUC       : {oof_auc:.6f}")
 print(f"OOF PR-AUC        : {oof_pr_auc:.6f}")
 print(f"OOF LogLoss       : {oof_logloss:.6f}")
 
-
-# ============================================================
-# BASELINE COMPARISON
-# ============================================================
-
 difference = oof_auc - BASELINE_AUC
 
 print("\n" + "=" * 80)
@@ -175,11 +162,6 @@ if difference > 0:
 else:
     print("\nCATBOOST DOES NOT BEAT LIGHTGBM V2")
     print("This is still potentially useful for ensembling.")
-
-
-# ============================================================
-# FEATURE IMPORTANCE
-# ============================================================
 
 importance_df = pd.concat(
     feature_importance_list
@@ -200,11 +182,6 @@ print("=" * 80)
 print(
     importance_df.head(40).to_string(index=False)
 )
-
-
-# ============================================================
-# SAVE OOF / TEST
-# ============================================================
 
 oof_df = pd.DataFrame({
     "prediction": oof_pred,

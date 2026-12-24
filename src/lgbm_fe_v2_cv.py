@@ -6,7 +6,6 @@ import lightgbm as lgb
 from sklearn.model_selection import StratifiedKFold
 from sklearn.metrics import roc_auc_score, average_precision_score, log_loss
 
-
 TRAIN_X = "data/processed/X_train_fe_v2.csv"
 TEST_X = "data/processed/X_test_fe_v2.csv"
 TRAIN_Y = "data/processed/y_train.csv"
@@ -16,15 +15,9 @@ OUTPUT_DIR = "reports"
 N_SPLITS = 5
 RANDOM_STATE = 42
 
-
 print("=" * 80)
 print("LIGHTGBM FEATURE ENGINEERING V2 - 5 FOLD CV")
 print("=" * 80)
-
-
-# ============================================================
-# LOAD
-# ============================================================
 
 X = pd.read_csv(TRAIN_X)
 X_test = pd.read_csv(TEST_X)
@@ -35,28 +28,13 @@ print(f"X_train : {X.shape}")
 print(f"X_test  : {X_test.shape}")
 print(f"Positive rate : {y.mean():.6f}")
 
-
-# ============================================================
-# REMOVE REDUNDANT ORIGINAL FEATURE
-# ============================================================
-
 if "DAYS_BIRTH" in X.columns:
     X = X.drop(columns=["DAYS_BIRTH"])
 
 if "DAYS_BIRTH" in X_test.columns:
     X_test = X_test.drop(columns=["DAYS_BIRTH"])
 
-
-# ============================================================
-# ALIGN
-# ============================================================
-
 X_test = X_test.reindex(columns=X.columns)
-
-
-# ============================================================
-# PARAMETERS
-# ============================================================
 
 params = {
     "objective": "binary",
@@ -83,11 +61,6 @@ params = {
     "random_state": RANDOM_STATE
 }
 
-
-# ============================================================
-# CV
-# ============================================================
-
 skf = StratifiedKFold(
     n_splits=N_SPLITS,
     shuffle=True,
@@ -103,11 +76,6 @@ feature_importance = pd.DataFrame({
 }).set_index("feature")
 
 fold_results = []
-
-
-# ============================================================
-# TRAIN
-# ============================================================
 
 for fold, (train_idx, valid_idx) in enumerate(
     skf.split(X, y), 1
@@ -147,10 +115,6 @@ for fold, (train_idx, valid_idx) in enumerate(
         ]
     )
 
-    # --------------------------------------------------------
-    # VALIDATION
-    # --------------------------------------------------------
-
     valid_pred = model.predict_proba(
         X_valid
     )[:, 1]
@@ -183,24 +147,12 @@ for fold, (train_idx, valid_idx) in enumerate(
         "logloss": loss
     })
 
-    # --------------------------------------------------------
-    # OOF
-    # --------------------------------------------------------
-
     oof[valid_idx] = valid_pred
-
-    # --------------------------------------------------------
-    # TEST
-    # --------------------------------------------------------
 
     test_pred += (
         model.predict_proba(X_test)[:, 1]
         / N_SPLITS
     )
-
-    # --------------------------------------------------------
-    # FEATURE IMPORTANCE
-    # --------------------------------------------------------
 
     importance = pd.Series(
         model.booster_.feature_importance(
@@ -212,11 +164,6 @@ for fold, (train_idx, valid_idx) in enumerate(
     feature_importance["importance"] += (
         importance / N_SPLITS
     )
-
-
-# ============================================================
-# FINAL METRICS
-# ============================================================
 
 overall_auc = roc_auc_score(
     y,
@@ -234,7 +181,6 @@ overall_logloss = log_loss(
 )
 
 fold_df = pd.DataFrame(fold_results)
-
 
 print("\n" + "=" * 80)
 print("FINAL V2 RESULTS")
@@ -270,11 +216,6 @@ print(
     f"{overall_logloss:.6f}"
 )
 
-
-# ============================================================
-# COMPARE WITH BASELINE
-# ============================================================
-
 BASELINE_AUC = 0.765867
 
 delta = overall_auc - BASELINE_AUC
@@ -291,11 +232,6 @@ if delta > 0:
     print("\nV2 IMPROVES OVER BASELINE")
 else:
     print("\nV2 DOES NOT IMPROVE OVER BASELINE")
-
-
-# ============================================================
-# TOP FEATURES
-# ============================================================
 
 feature_importance = (
     feature_importance
@@ -320,11 +256,6 @@ print(
     .head(40)
     .to_string()
 )
-
-
-# ============================================================
-# SAVE
-# ============================================================
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
@@ -351,7 +282,6 @@ fold_df.to_csv(
     f"{OUTPUT_DIR}/lgbm_fe_v2_results.csv",
     index=False
 )
-
 
 print("\n" + "=" * 80)
 print("FILES SAVED")

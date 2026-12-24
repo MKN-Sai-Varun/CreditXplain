@@ -18,14 +18,12 @@ from src.recourse import BAND
 
 REPORT = Path("reports/bootstrap_models.json")
 
-
 def band_index(prob, approve_below, reject_from):
     if prob < approve_below:
         return BAND["approve"]
     if prob >= reject_from:
         return BAND["reject"]
     return BAND["review"]
-
 
 def count_holds(probs, cutoffs, promised):
     """
@@ -34,7 +32,6 @@ def count_holds(probs, cutoffs, promised):
     Returns how many models put the applicant in the promised band or better.
     """
     return int(sum(band_index(p, a, r) <= promised for p, (a, r) in zip(probs, cutoffs)))
-
 
 class Ensemble:
     def __init__(self, models, own_cutoffs, fixed_cutoffs):

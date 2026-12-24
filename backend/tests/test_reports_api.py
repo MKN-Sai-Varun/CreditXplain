@@ -8,13 +8,11 @@ from pathlib import Path
 
 import pytest
 
-
 def _pdf(r):
     assert r.status_code == 200, r.text
     assert r.headers["content-type"].startswith("application/pdf")
     assert r.content.startswith(b"%PDF")
     return r.content
-
 
 def test_applicant_report_for_scored_application(client, applicant_headers, scored_application):
     app_id = scored_application(band="REVIEW")
@@ -24,10 +22,9 @@ def test_applicant_report_for_scored_application(client, applicant_headers, scor
     assert b"Credit Decision Report" in pdf
     assert b"REVIEW" in pdf
     assert b"Main reasons" in pdf
-    assert b"No explanation is available" in pdf      # fixture stores no explanation
+    assert b"No explanation is available" in pdf
     assert b"attachment" in client.get(f"/api/applications/{app_id}/report.pdf",
                                        headers=applicant_headers).headers["content-disposition"].encode()
-
 
 def test_applicant_report_access_and_errors(client, make_applicant, officer_headers, scored_application):
     owner = make_applicant("a@test.com")
@@ -40,7 +37,6 @@ def test_applicant_report_access_and_errors(client, make_applicant, officer_head
     unscored = client.post("/api/applications/", json={"features": {"AMT_CREDIT": 1000}}, headers=owner).json()["id"]
     assert client.get(f"/api/applications/{unscored}/report.pdf", headers=owner).status_code == 400
 
-
 def test_report_shows_loan_terms_and_document_requests(client, applicant_headers, officer_headers,
                                                       scored_application):
     app_id = scored_application(band="REVIEW", tenure_months=24)
@@ -52,14 +48,12 @@ def test_report_shows_loan_terms_and_document_requests(client, applicant_headers
     assert b"Loan terms" in pdf
     assert b"24 months" in pdf
     assert b"Documents requested" in pdf and b"Payslips" in pdf
-    assert b"approved" in pdf                           # status after officer review
-
+    assert b"approved" in pdf
 
 def test_compliance_report_officer_only(client, applicant_headers, officer_headers, scored_application):
     app_id = scored_application(band="REVIEW")
     assert client.get(f"/api/officer/{app_id}/compliance-report.pdf", headers=applicant_headers).status_code == 403
     assert client.get("/api/officer/999/compliance-report.pdf", headers=officer_headers).status_code == 404
-
 
 def test_compliance_report_content_and_audit(client, applicant_headers, officer_headers, scored_application):
     app_id = scored_application(band="REVIEW")
@@ -75,15 +69,12 @@ def test_compliance_report_content_and_audit(client, applicant_headers, officer_
     log = client.get(f"/api/officer/{app_id}/audit-log", headers=officer_headers).json()
     assert log[0]["action"] == "compliance_report"
 
-
 def test_compliance_report_unscored(client, applicant_headers, officer_headers):
     app_id = client.post("/api/applications/", json={"features": {"AMT_CREDIT": 1000}},
                          headers=applicant_headers).json()["id"]
     assert client.get(f"/api/officer/{app_id}/compliance-report.pdf", headers=officer_headers).status_code == 400
 
-
 DATA = ["models/final_lgbm.pkl", "data/processed/X_test.csv", "data/processed/X_test_fe_v2.csv"]
-
 
 @pytest.mark.skipif(not all(Path(p).exists() for p in DATA), reason="model/data missing")
 def test_report_after_real_prediction_lists_reasons_and_recourse(client, applicant_headers, officer_headers):

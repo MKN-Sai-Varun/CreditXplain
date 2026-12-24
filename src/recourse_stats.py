@@ -26,7 +26,6 @@ PAIRS = [("hybrid", "proposed_with_wait"), ("hybrid", "random"), ("hybrid", "pre
          ("proposed_ensemble", "proposed"), ("proposed_ensemble", "random")]
 SAME = [("proposed_ensemble", "proposed"), ("proposed_ensemble_with_wait", "proposed_with_wait")]
 
-
 def share(flags):
     """Share of True with a 95% Wilson interval."""
     k, n = int(flags.sum()), int(len(flags))
@@ -35,14 +34,12 @@ def share(flags):
     ci = binomtest(k, n).proportion_ci(method="wilson")
     return {"share": round(k / n, 6), "low": round(float(ci.low), 6), "high": round(float(ci.high), 6), "n": n}
 
-
 def mcnemar(a, b):
     """Exact McNemar test on paired booleans: cases only a wins, only b wins, two-sided p."""
     only_a, only_b = int((a & ~b).sum()), int((~a & b).sum())
     n = only_a + only_b
     return {"only_first": only_a, "only_second": only_b,
             "p": float(binomtest(only_a, n).pvalue) if n else 1.0}
-
 
 def outcomes(rows):
     """One row per applicant with found / usable / holds / usable_holds as plain booleans."""
@@ -53,7 +50,6 @@ def outcomes(rows):
     return pd.DataFrame({"found": found, "usable": usable, "holds": holds, "usable_holds": usable & holds,
                          "cost": r["cost"], "base_holds": r["base_holds_own"] == r["n_models"],
                          "base_any": r["base_holds_own"] > 0})
-
 
 def analyse(df):
     out = {}
@@ -81,7 +77,6 @@ def analyse(df):
                     **mcnemar(x["holds"], y["holds"])}
     return out
 
-
 def main():
     result = {name: analyse(pd.read_csv(path)) for name, path in SAMPLES.items() if path.exists()}
     REPORT.write_text(json.dumps(result, indent=2))
@@ -95,7 +90,6 @@ def main():
             for k, v in {**r["tests"], **r["same_applicants"]}.items():
                 extra = f" n={v['n']} {v['holds_first']['share']:.3f} vs {v['holds_second']['share']:.3f} cost {v['cost_first']} vs {v['cost_second']}" if "n" in v else ""
                 print(f"  {k}: {v['only_first']}/{v['only_second']} p={v['p']:.4g}{extra}")
-
 
 if __name__ == "__main__":
     main()

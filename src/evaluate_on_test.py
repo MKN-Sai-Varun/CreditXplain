@@ -9,14 +9,12 @@ from sklearn.metrics import roc_auc_score, average_precision_score, log_loss
 
 y_test = pd.read_csv("data/processed/y_test.csv")["TARGET"].values
 
-
 def load_pred(path):
     df = pd.read_csv(path)
     if "prediction" in df.columns:
         return df["prediction"].values
     assert df.shape[1] == 1, f"unexpected columns in {path}: {list(df.columns)}"
     return df.iloc[:, 0].values
-
 
 lgbm = load_pred("reports/lgbm_fe_v2_test.csv")
 cat = load_pred("reports/catboost_fe_v2_test.csv")

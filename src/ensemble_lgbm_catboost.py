@@ -3,7 +3,6 @@ import pandas as pd
 
 from sklearn.metrics import roc_auc_score, average_precision_score, log_loss
 
-
 LGBM_PATH = "reports/lgbm_fe_v2_oof.csv"
 CATBOOST_PATH = "reports/catboost_fe_v2_oof.csv"
 
@@ -45,7 +44,6 @@ for w in np.arange(0.0, 1.01, 0.05):
         "pr_auc": pr_auc,
         "logloss": ll
     })
-
 
 results_df = pd.DataFrame(results)
 

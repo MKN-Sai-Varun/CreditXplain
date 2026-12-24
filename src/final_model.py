@@ -32,8 +32,6 @@ for d in ("models", "reports", "data/processed"):
 print("=" * 80)
 print("FINAL MODEL TRAINING")
 print("=" * 80)
-
-# Load data
 X = pd.read_csv("data/processed/X_train_fe_v2.csv")
 X_test = pd.read_csv("data/processed/X_test_fe_v2.csv")
 y = pd.read_csv("data/processed/y_train.csv").squeeze()
@@ -42,7 +40,6 @@ y_test = pd.read_csv("data/processed/y_test.csv").squeeze()
 print(f"\nOriginal train: {X.shape}")
 print(f"Original test: {X_test.shape}")
 
-# Remove excluded features
 excluded = []
 for feat in EXCLUDED_FEATURES:
     if feat in X.columns:
@@ -50,7 +47,6 @@ for feat in EXCLUDED_FEATURES:
         X = X.drop(columns=[feat])
         X_test = X_test.drop(columns=[feat])
 
-# Remove gender features
 gender_cols = [c for c in X.columns if any(p in c for p in GENDER_PATTERNS)]
 if gender_cols:
     print(f"\nExcluding gender features: {gender_cols}")
@@ -62,7 +58,6 @@ print(f"\nExcluded features: {excluded}")
 print(f"Final train: {X.shape}")
 print(f"Final test: {X_test.shape}")
 
-# Train/validation split (80/20 of training data)
 X_fit, X_val, y_fit, y_val = train_test_split(
     X, y, test_size=0.2, stratify=y, random_state=42
 )
@@ -70,7 +65,6 @@ X_fit, X_val, y_fit, y_val = train_test_split(
 print(f"\nFit set: {X_fit.shape}, positive rate: {y_fit.mean():.4f}")
 print(f"Val set: {X_val.shape}, positive rate: {y_val.mean():.4f}")
 
-# Train model
 train_data = lgb.Dataset(X_fit, label=y_fit)
 val_data = lgb.Dataset(X_val, label=y_val, reference=train_data)
 
@@ -87,7 +81,6 @@ model = lgb.train(
 
 print(f"\nBest iteration: {model.best_iteration}")
 
-# Predict on validation set (for threshold selection)
 val_probs = model.predict(X_val, num_iteration=model.best_iteration)
 val_auc = roc_auc_score(y_val, val_probs)
 
@@ -100,7 +93,6 @@ print(f"\nSelected thresholds (from validation set):")
 print(f"  Approve below: {approve_below:.4f}")
 print(f"  Reject from:   {reject_from:.4f}")
 
-# Report validation band distribution
 val_decisions = decide(val_probs, approve_below, reject_from)
 print(f"\nValidation set band distribution:")
 for band in ["approve", "review", "reject"]:
@@ -124,7 +116,6 @@ print(f"  ROC-AUC: {test_auc:.6f}")
 print(f"  PR-AUC:  {test_pr_auc:.6f}")
 print(f"  LogLoss: {test_logloss:.6f}")
 
-# Band analysis on test set
 test_decisions = decide(test_probs, approve_below, reject_from)
 band_stats = []
 
@@ -151,12 +142,8 @@ print("\n" + "=" * 80)
 print("DECISION BAND ANALYSIS (Test Set)")
 print("=" * 80)
 print(bands_df.to_string(index=False))
-
-# Save model
 joblib.dump(model, "models/final_lgbm.pkl")
 print("\nSaved model: models/final_lgbm.pkl")
-
-# Save model card
 model_card = {
     "model_type": "LightGBM",
     "features_used": X.columns.tolist(),
@@ -179,12 +166,8 @@ with open("models/final_model_card.json", "w") as f:
     json.dump(model_card, f, indent=2)
 
 print("Saved model card: models/final_model_card.json")
-
-# Save band analysis
 bands_df.to_csv("reports/final_model_bands.csv", index=False)
 print("Saved bands: reports/final_model_bands.csv")
-
-# Save audit test set (for fairness analysis in Phase 3)
 audit_df = X_test.copy()
 audit_df["predicted_probability"] = test_probs
 audit_df["decision"] = test_decisions
@@ -199,11 +182,9 @@ if args.ablation:
     print("GENDER ABLATION STUDY")
     print("=" * 80)
     
-    # Reload original features with gender
     X_with_gender = pd.read_csv("data/processed/X_train_fe_v2.csv")
     X_test_with_gender = pd.read_csv("data/processed/X_test_fe_v2.csv")
     
-    # Remove only DAYS_BIRTH (keep gender this time)
     for feat in EXCLUDED_FEATURES:
         if feat in X_with_gender.columns:
             X_with_gender = X_with_gender.drop(columns=[feat])

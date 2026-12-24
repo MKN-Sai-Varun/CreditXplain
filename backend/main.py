@@ -6,14 +6,12 @@ from backend.config import settings
 from backend.database import init_db
 from backend.routers import auth, applications, documents, predictions, officer, fairness
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     if not settings.DEBUG and settings.SECRET_KEY.startswith("creditxplain-secret-key"):
         raise RuntimeError("Set SECRET_KEY in .env before running with DEBUG=False")
     init_db()
     yield
-
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -22,7 +20,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
@@ -31,7 +28,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include routers
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(applications.router, prefix="/api/applications", tags=["Applications"])
 app.include_router(documents.router, prefix="/api/applications", tags=["Documents"])

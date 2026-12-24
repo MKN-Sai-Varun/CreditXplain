@@ -23,7 +23,6 @@ REFERENCE_SIZE = 20000
 CALIBRATION_SIZE = 5000
 PERCENTILE = 95
 
-
 def main():
     card = json.load(open("models/final_model_card.json"))
     model = joblib.load("models/final_lgbm.pkl")
@@ -48,7 +47,6 @@ def main():
     print(f"non-rejected training applicants: {len(ok):,}")
     print(f"reference {len(ref):,}, calibration {len(cal):,}, "
           f"threshold (p{PERCENTILE} kNN distance) = {threshold:.4f}")
-
 
 if __name__ == "__main__":
     main()

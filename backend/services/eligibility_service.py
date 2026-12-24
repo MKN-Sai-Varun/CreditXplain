@@ -30,22 +30,18 @@ REASONS = {
                  "approved automatically. A loan officer decides and may ask for a guarantor.",
 }
 
-
 def applicant_age(features: Dict[str, Any]) -> Optional[float]:
     days = features.get("DAYS_BIRTH")
     if isinstance(days, bool) or not isinstance(days, (int, float)) or days >= 0:
         return None
     return round(-days / DAYS_PER_YEAR, 2)   # whole days from the form: 18 years arrives as 17.9986
 
-
 def is_minor(features: Dict[str, Any]) -> bool:
     age = applicant_age(features)
     return age is not None and age < settings.MIN_ADULT_AGE
 
-
 _REPLACED = {"DAYS_BIRTH", "AGE_YEARS", "AMT_INCOME_TOTAL", "CREDIT_INCOME_RATIO", "NAME_INCOME_TYPE",
              "DAYS_EMPLOYED", "IS_EMPLOYED_ANOMALY"}
-
 
 def income_type(features: Dict[str, Any]) -> Optional[str]:
     """The income type, given as a category ("Student") or as one-hot columns (NAME_INCOME_TYPE_Student = 1)."""
@@ -55,7 +51,6 @@ def income_type(features: Dict[str, Any]) -> Optional[str]:
         if key.startswith("NAME_INCOME_TYPE_") and val == 1:
             return key[len("NAME_INCOME_TYPE_"):].replace("_", " ")
     return None
-
 
 def assessed_features(features: Dict[str, Any], guardian: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     """The record the model scores: the applicant's, with a minor's age, income and employment taken from the guardian."""
@@ -72,13 +67,11 @@ def assessed_features(features: Dict[str, Any], guardian: Optional[Dict[str, Any
         out["IS_EMPLOYED_ANOMALY"] = 0
     return out
 
-
 def _no_income(features: Dict[str, Any]) -> bool:
     income = features.get("AMT_INCOME_TOTAL")
     if isinstance(income, bool) or not isinstance(income, (int, float)) or income <= 0:
         return True
     return income_type(features) in settings.NO_INCOME_TYPES
-
 
 def check(features: Dict[str, Any], guardian: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Which rules apply, whose details are assessed, and whether automatic approval is allowed."""
@@ -95,13 +88,11 @@ def check(features: Dict[str, Any], guardian: Optional[Dict[str, Any]] = None) -
         "required_documents": list(GUARDIAN_DOCS) if minor else [],
     }
 
-
 def route(model_decision: str, eligibility: Dict[str, Any]) -> str:
     """Final band: a rule only removes automatic approval."""
     if not eligibility["automatic_approval"] and model_decision == "APPROVE":
         return "REVIEW"
     return model_decision
-
 
 def recourse_applies(final_decision: str, eligibility: Dict[str, Any]) -> bool:
     """Reject -> Review always helps; Review -> Approve only when automatic approval is possible."""

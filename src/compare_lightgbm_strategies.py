@@ -19,11 +19,6 @@ from imblearn.over_sampling import SMOTE
 
 warnings.filterwarnings("ignore")
 
-
-# ============================================================
-# CONFIG
-# ============================================================
-
 RANDOM_STATE = 42
 
 TRAIN_X_PATH = "data/processed/X_train.csv"
@@ -35,11 +30,6 @@ TEST_Y_PATH = "data/processed/y_test.csv"
 REPORT_DIR = "reports"
 os.makedirs(REPORT_DIR, exist_ok=True)
 
-
-# ============================================================
-# LOAD DATA
-# ============================================================
-
 print("=" * 80)
 print("LIGHTGBM STRATEGY COMPARISON")
 print("=" * 80)
@@ -50,21 +40,11 @@ y = pd.read_csv(TRAIN_Y_PATH).values.ravel()
 X_test = pd.read_csv(TEST_X_PATH)
 y_test = pd.read_csv(TEST_Y_PATH).values.ravel()
 
-
-# ============================================================
-# BASIC CLEANING
-# ============================================================
-
 if "DAYS_BIRTH" in X.columns:
     X = X.drop(columns=["DAYS_BIRTH"])
 
 if "DAYS_BIRTH" in X_test.columns:
     X_test = X_test.drop(columns=["DAYS_BIRTH"])
-
-
-# ============================================================
-# TRAIN / VALIDATION SPLIT
-# ============================================================
 
 X_train, X_val, y_train, y_val = train_test_split(
     X,
@@ -73,7 +53,6 @@ X_train, X_val, y_train, y_val = train_test_split(
     stratify=y,
     random_state=RANDOM_STATE
 )
-
 
 print("\nDataset")
 print("-" * 80)
@@ -95,11 +74,6 @@ print(
     f"Test positive rate       : {np.mean(y_test):.4%}"
 )
 
-
-# ============================================================
-# IMBALANCE RATIO
-# ============================================================
-
 positive_count = np.sum(y_train == 1)
 negative_count = np.sum(y_train == 0)
 
@@ -108,11 +82,6 @@ scale_pos_weight = negative_count / positive_count
 print(
     f"\nscale_pos_weight = {scale_pos_weight:.4f}"
 )
-
-
-# ============================================================
-# MODEL FUNCTION
-# ============================================================
 
 def create_model(weighted=False):
 
@@ -141,11 +110,6 @@ def create_model(weighted=False):
         params["scale_pos_weight"] = scale_pos_weight
 
     return lgb.LGBMClassifier(**params)
-
-
-# ============================================================
-# METRICS
-# ============================================================
 
 def evaluate_model(
     y_true,
@@ -216,11 +180,6 @@ def evaluate_model(
             fn
     }
 
-
-# ============================================================
-# THRESHOLD SEARCH
-# ============================================================
-
 def find_best_f1_threshold(
     y_true,
     probabilities
@@ -254,11 +213,6 @@ def find_best_f1_threshold(
 
     return best_threshold, best_f1
 
-
-# ============================================================
-# EXPERIMENTS
-# ============================================================
-
 experiments = {
 
     "raw_lightgbm": {
@@ -282,15 +236,9 @@ experiments = {
     }
 }
 
-
 results = []
 
 models = {}
-
-
-# ============================================================
-# RUN EXPERIMENTS
-# ============================================================
 
 for name, config in experiments.items():
 
@@ -301,10 +249,6 @@ for name, config in experiments.items():
 
     X_train_current = X_train.copy()
     y_train_current = y_train.copy()
-
-    # --------------------------------------------------------
-    # SMOTE
-    # --------------------------------------------------------
 
     if config["smote"]:
 
@@ -329,10 +273,6 @@ for name, config in experiments.items():
             f"Positive rate: "
             f"{np.mean(y_train_current):.4%}"
         )
-
-    # --------------------------------------------------------
-    # MODEL
-    # --------------------------------------------------------
 
     model = create_model(
         weighted=config["weighted"]
@@ -365,10 +305,6 @@ for name, config in experiments.items():
         f"{model.best_iteration_}"
     )
 
-    # --------------------------------------------------------
-    # PREDICTIONS
-    # --------------------------------------------------------
-
     train_prob = model.predict_proba(
         X_train_current
     )[:, 1]
@@ -376,10 +312,6 @@ for name, config in experiments.items():
     val_prob = model.predict_proba(
         X_val
     )[:, 1]
-
-    # --------------------------------------------------------
-    # METRICS
-    # --------------------------------------------------------
 
     train_metrics = evaluate_model(
         y_train_current,
@@ -390,10 +322,6 @@ for name, config in experiments.items():
         y_val,
         val_prob
     )
-
-    # --------------------------------------------------------
-    # BEST F1 THRESHOLD
-    # --------------------------------------------------------
 
     best_threshold, best_f1 = (
         find_best_f1_threshold(
@@ -407,10 +335,6 @@ for name, config in experiments.items():
         val_prob,
         best_threshold
     )
-
-    # --------------------------------------------------------
-    # STORE RESULTS
-    # --------------------------------------------------------
 
     results.append({
 
@@ -499,11 +423,6 @@ for name, config in experiments.items():
         f"{threshold_metrics['recall']:.6f}"
     )
 
-
-# ============================================================
-# COMPARISON TABLE
-# ============================================================
-
 results_df = pd.DataFrame(results)
 
 results_df = results_df.sort_values(
@@ -519,7 +438,6 @@ results_df.to_csv(
     results_path,
     index=False
 )
-
 
 print("\n")
 print("=" * 80)
@@ -547,16 +465,10 @@ print(
     )
 )
 
-
-# ============================================================
-# DETERMINE DIRECTION
-# ============================================================
-
 best_auc_row = results_df.iloc[0]
 
 best_auc_model = best_auc_row["model"]
 best_auc = best_auc_row["validation_auc"]
-
 
 raw_auc = results_df.loc[
     results_df["model"] == "raw_lightgbm",
@@ -578,20 +490,12 @@ smote_weighted_auc = results_df.loc[
     "validation_auc"
 ].iloc[0]
 
-
-# ============================================================
-# RECOMMENDATION
-# ============================================================
-
 recommendations = []
 
 recommendations.append(
     f"Best validation ROC-AUC model: "
     f"{best_auc_model} ({best_auc:.6f})"
 )
-
-
-# SMOTE analysis
 
 smote_difference = smote_auc - raw_auc
 
@@ -617,9 +521,6 @@ else:
         f"{smote_difference:+.6f} ROC-AUC versus raw data."
     )
 
-
-# Class weighting analysis
-
 weight_difference = weighted_auc - raw_auc
 
 if weight_difference > 0.005:
@@ -643,9 +544,6 @@ else:
         f"{weight_difference:+.6f}."
     )
 
-
-# Overfitting
-
 auc_gap = best_auc_row["auc_gap"]
 
 if auc_gap > 0.10:
@@ -667,9 +565,6 @@ else:
     recommendations.append(
         "No severe overfitting detected from the AUC gap."
     )
-
-
-# Final direction
 
 if best_auc_model == "raw_lightgbm":
 
@@ -701,11 +596,6 @@ else:
         "NEXT DIRECTION: SMOTE + class weighting is currently "
         "best. Validate with cross-validation before committing."
     )
-
-
-# ============================================================
-# SAVE DIRECTION REPORT
-# ============================================================
 
 direction_path = (
     f"{REPORT_DIR}/lightgbm_direction_report.txt"
@@ -756,18 +646,10 @@ with open(
             f"{i}. {recommendation}\n\n"
         )
 
-
-# ============================================================
-# FINAL TEST EVALUATION
-# ============================================================
-#
 # IMPORTANT:
 # We only evaluate the test set here.
 # It is NOT used for early stopping or
 # model/threshold selection.
-#
-# ============================================================
-
 print("\n")
 print("=" * 80)
 print("TEST SET CHECK — BEST VALIDATION MODEL")
@@ -808,11 +690,6 @@ print(
     "Do NOT tune the model based on this test score."
 )
 
-
-# ============================================================
-# SAVE TEST RESULT
-# ============================================================
-
 test_result = pd.DataFrame([{
 
     "selected_model":
@@ -838,11 +715,6 @@ test_result.to_csv(
     f"{REPORT_DIR}/selected_model_test_result.csv",
     index=False
 )
-
-
-# ============================================================
-# FINAL OUTPUT
-# ============================================================
 
 print("\n")
 print("=" * 80)

@@ -156,7 +156,6 @@ def get_application_audit_log(
     
     return audit_logs
 
-
 @router.get("/{application_id}/compliance-report.pdf")
 def download_compliance_report(
     application_id: int,

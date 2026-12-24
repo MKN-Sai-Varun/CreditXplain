@@ -85,8 +85,6 @@ def recalculate_fairness_metrics(
 ):
     """Trigger recalculation of fairness metrics"""
     fairness_service = get_fairness_service()
-    
-    # Calculate metrics
     metrics = fairness_service.calculate_fairness_metrics(db, min_applications=50)
     
     if metrics is None:
@@ -94,8 +92,6 @@ def recalculate_fairness_metrics(
             "message": "Insufficient data for fairness calculation (minimum 50 applications required)",
             "success": False
         }
-    
-    # Save to database
     fairness_record = fairness_service.save_fairness_metrics(db, metrics)
     
     return {

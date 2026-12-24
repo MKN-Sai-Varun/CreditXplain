@@ -4,7 +4,6 @@ from typing import Optional, Dict, List, Any
 from backend.config import settings
 from backend.models import UserRole, ApplicationStatus, DecisionType
 
-# User schemas
 class UserBase(BaseModel):
     email: EmailStr
     full_name: Optional[str] = None
@@ -23,7 +22,6 @@ class UserResponse(UserBase):
     
     model_config = ConfigDict(from_attributes=True)
 
-# Token schemas
 class Token(BaseModel):
     access_token: str
     token_type: str
@@ -32,7 +30,6 @@ class Token(BaseModel):
 class TokenData(BaseModel):
     email: Optional[str] = None
 
-# Recourse preferences
 class RecoursePreferences(BaseModel):
     locked_levers: List[str] = Field([], description="Levers the applicant cannot use: credit, income, tenure, wait")
     max_loan_reduction: float = Field(settings.MAX_LOAN_REDUCTION, description="Largest share the loan may shrink by")
@@ -64,8 +61,6 @@ class RecoursePreferences(BaseModel):
         return {"locked": tuple(self.locked_levers), "max_loan_reduction": self.max_loan_reduction,
                 "max_wait_months": self.max_wait_months}
 
-
-# Guardian of an applicant under 18
 class Guardian(BaseModel):
     full_name: str = Field(..., min_length=1, max_length=200)
     relationship: str = Field(..., description="parent, legal_guardian or other")
@@ -95,8 +90,6 @@ class Guardian(BaseModel):
             raise ValueError(f"income_type must be one of {settings.INCOME_TYPES}")
         return v
 
-
-# Application schemas
 class ApplicationCreate(BaseModel):
     features: Dict[str, Any] = Field(..., description="Application features as key-value pairs")
     tenure_months: int = Field(settings.DEFAULT_TENURE_MONTHS, description="Requested repayment period in months")
@@ -137,7 +130,6 @@ class ApplicationResponse(BaseModel):
     
     model_config = ConfigDict(from_attributes=True)
 
-# Decision schemas
 class DecisionResponse(BaseModel):
     id: int
     application_id: int
@@ -150,7 +142,6 @@ class DecisionResponse(BaseModel):
     
     model_config = ConfigDict(from_attributes=True)
 
-# Explanation schemas
 class ShapValue(BaseModel):
     feature: str
     value: float
@@ -189,7 +180,6 @@ class ExplanationResponse(BaseModel):
     
     model_config = ConfigDict(from_attributes=True)
 
-# Loan terms schemas
 class LoanTermsResponse(BaseModel):
     loan_amount: float
     interest_rate: float
@@ -199,7 +189,6 @@ class LoanTermsResponse(BaseModel):
     
     model_config = ConfigDict(from_attributes=True)
 
-# Documents
 class DocumentResponse(BaseModel):
     id: int
     application_id: int
@@ -219,7 +208,6 @@ class DocumentsOverview(BaseModel):
     requests: List[DocumentRequest]
     documents: List[DocumentResponse]
 
-# Full application detail
 class ApplicationDetail(ApplicationResponse):
     features: Dict[str, Any]
     tenure_months: int = settings.DEFAULT_TENURE_MONTHS
@@ -231,7 +219,6 @@ class ApplicationDetail(ApplicationResponse):
     documents: List[DocumentResponse] = []
     document_requests: List[DocumentRequest] = []
 
-# Officer schemas
 class OfficerAction(BaseModel):
     action: str = Field(..., description="approve, reject, request_documents")
     justification: Optional[str] = None
@@ -253,7 +240,6 @@ class AuditLogResponse(BaseModel):
     
     model_config = ConfigDict(from_attributes=True)
 
-# Fairness schemas
 class FairnessMetricsResponse(BaseModel):
     age_dpd: Optional[float]
     children_dpd: Optional[float]
@@ -264,7 +250,6 @@ class FairnessMetricsResponse(BaseModel):
     
     model_config = ConfigDict(from_attributes=True)
 
-# Analytics schemas
 class ApprovalRateStats(BaseModel):
     total_applications: int
     approved: int

@@ -21,7 +21,6 @@ from src.lime_local import DEFAULT_K, LocalLime
 
 N = 8
 
-
 @pytest.fixture(scope="module")
 def setup():
     feats = json.load(open("models/final_model_card.json"))["features_used"]
@@ -34,19 +33,16 @@ def setup():
     weights = [lime.explain(X.iloc[i].values)[1] for i in range(N)]
     return lime, X, sv, weights
 
-
 def test_explains_top_gain_subset(setup):
     lime, *_ = setup
     assert len(lime.subset) == DEFAULT_K
     assert len(set(lime.subset)) == DEFAULT_K
-
 
 def test_same_seed_same_answer(setup):
     lime, X, _, _ = setup
     a = lime.explain(X.iloc[0].values, seed=7)[1]
     b = lime.explain(X.iloc[0].values, seed=7)[1]
     assert np.allclose(a, b)
-
 
 def test_rows_sorted_and_limited(setup):
     lime, X, _, _ = setup
@@ -57,11 +53,9 @@ def test_rows_sorted_and_limited(setup):
     assert {"feature", "rule", "weight"} <= set(rows[0])
     assert np.isfinite(score)
 
-
 def test_explanations_differ_between_applicants(setup):
     _, _, _, weights = setup
     assert not all(np.allclose(weights[0], w) for w in weights[1:])
-
 
 def test_signs_match_shap(setup):
     """Guards the label-1 read-out: LIME's label 0 holds negated weights in regression mode."""
@@ -72,7 +66,6 @@ def test_signs_match_shap(setup):
         top = np.argsort(-np.abs(s))[:3]
         agree.append(np.mean(np.sign(weights[i][top]) == np.sign(s[top])))
     assert np.mean(agree) >= 0.6
-
 
 def test_closer_to_own_shap_than_to_another_applicants(setup):
     lime, _, sv, weights = setup

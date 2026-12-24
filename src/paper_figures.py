@@ -44,13 +44,9 @@ METHOD_ORDER = list(METHOD_NAMES)
 TIERS = {"reject_to_review": "Reject to Review", "review_to_approve": "Review to Approve"}
 AGE_ORDER = ["<25", "25-35", "35-45", "45-55", "55+"]
 
-# categorical slots 1-5 of the reference palette, in fixed order
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
-COLUMN_IN, PAGE_IN = 3.5, 6.95          # single-column figures; text width of the IEEE Access page
-
-
-# ---------------------------------------------------------------- loading
+COLUMN_IN, PAGE_IN = 3.5, 6.95
 
 def load(reports=REPORTS, card=ROOT / "models" / "final_model_card.json"):
     j = lambda name: json.loads((reports / name).read_text())
@@ -74,26 +70,19 @@ def load(reports=REPORTS, card=ROOT / "models" / "final_model_card.json"):
         "age": j("age_fairness_experiment.json"),
     }
 
-
 def usable_share(rows):
     """Share of applicants given an option that is found, plausible and clears the safety margin."""
     usable = rows["found"].astype(bool) & (rows["plausible"] == True) & (rows["robust"] == True)  # noqa: E712
     return float(usable.mean()) if len(rows) else float("nan")
 
-
-# ---------------------------------------------------------------- formatting
-
 def pct(x, digits=1):
     return "--" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{100 * x:.{digits}f}\\%"
-
 
 def p_value(p):
     return "$<$0.001" if p < 0.001 else f"{p:.3f}"
 
-
 def num(x, digits=3):
     return "--" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:,.{digits}f}"
-
 
 def tex_escape(s):
     """Escapes plain text for LaTeX; cells that already hold LaTeX (a backslash or $) are left alone."""
@@ -103,7 +92,6 @@ def tex_escape(s):
     for a, b in (("&", "\\&"), ("_", "\\_"), ("#", "\\#"), ("%", "\\%"), ("<", "$<$"), (">", "$>$")):
         s = s.replace(a, b)
     return s
-
 
 class Table:
     def __init__(self, name, caption, header, rows, wide=False, note=None, align=None):
@@ -141,9 +129,6 @@ class Table:
         if self.note:
             out += ["", clean(self.note)]
         return "\n".join(out) + "\n"
-
-
-# ---------------------------------------------------------------- tables
 
 def build_tables(d):
     t = []
@@ -288,9 +273,6 @@ def build_tables(d):
                                                               .loc["age_band", "demographic_parity_diff"]), 3) + "."))
     return t
 
-
-# ---------------------------------------------------------------- figures
-
 def _setup():
     import matplotlib
     matplotlib.use("Agg")
@@ -303,20 +285,17 @@ def _setup():
     })
     return plt
 
-
 def _clean(ax, grid="y"):
     ax.spines[["top", "right"]].set_visible(False)
     if grid:
         ax.grid(axis=grid, color=GRID, linewidth=0.5)
     ax.set_axisbelow(True)
 
-
 def _save(fig, name):
     (OUT / "figures").mkdir(parents=True, exist_ok=True)
     # no tight cropping: the PDF keeps its exact width (3.5 or 6.95 in), which the IEEE Access class uses as the figure size
     fig.savefig(OUT / "figures" / f"{name}.pdf", metadata={"CreationDate": None})  # no timestamp: reproducible
     fig.savefig(OUT / "figures" / f"{name}.png", dpi=300)
-
 
 def fig_architecture(plt):
     from matplotlib.patches import FancyBboxPatch
@@ -359,7 +338,6 @@ def fig_architecture(plt):
     _save(fig, "fig1_architecture")
     plt.close(fig)
 
-
 def fig_recourse(plt, d):
     methods = ["hybrid", "proposed_with_wait", "proposed", "proposed_ensemble", "random", "dice", "previous"]
     rr = d["recourse_rows"]
@@ -383,13 +361,12 @@ def fig_recourse(plt, d):
     _save(fig, "fig2_recourse")
     plt.close(fig)
 
-
 def fig_robustness(plt, d):
     methods = ["previous", "proposed", "random", "dice", "proposed_ensemble", "hybrid"]
     rr = d["recourse_rows"]
     x = rr[(rr.tier == "reject_to_review") & rr.found.astype(bool) & rr.holds_own.notna()]
     fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.9), layout="constrained")
-    shades = ["#d9d8d3", "#b9cfee", "#86b6ef", "#5598e7", "#2a78d6", "#184f95"]   # sequential blue, 0..5 models
+    shades = ["#d9d8d3", "#b9cfee", "#86b6ef", "#5598e7", "#2a78d6", "#184f95"]
     y = np.arange(len(methods))[::-1]
     for yy, m in zip(y, methods):
         h = x[x.method == m].holds_own.astype(int)
@@ -407,7 +384,6 @@ def fig_robustness(plt, d):
     _clean(ax, None)
     _save(fig, "fig3_robustness")
     plt.close(fig)
-
 
 def fig_explanations(plt, d):
     e = d["explanations"]["by_band"]
@@ -430,7 +406,6 @@ def fig_explanations(plt, d):
     _save(fig, "fig4_explanations")
     plt.close(fig)
 
-
 def fig_age(plt, d):
     f = d["fairness"].set_index("group").loc[AGE_ORDER]
     fig, axes = plt.subplots(1, 2, figsize=(PAGE_IN, 2.0), layout="constrained")
@@ -449,7 +424,6 @@ def fig_age(plt, d):
     _save(fig, "fig5_age")
     plt.close(fig)
 
-
 def fig_latency(plt, d):
     st = d["latency"]["stages"]
     parts = [("Scoring", st["score"]["mean_ms"], MUTED), ("SHAP", st["shap"]["mean_ms"], AQUA),
@@ -462,14 +436,11 @@ def fig_latency(plt, d):
         left += v
     ax.set_yticks([])
     ax.set_xlabel("Mean time per applicant (ms)")
-    fig.legend(ncol=2, loc="outside lower center", frameon=False, handlelength=1)   # inside the figure's own area
+    fig.legend(ncol=2, loc="outside lower center", frameon=False, handlelength=1)
     _clean(ax, "x")
     ax.spines["left"].set_visible(False)
     _save(fig, "fig6_latency")
     plt.close(fig)
-
-
-# ---------------------------------------------------------------- numbers quoted in the text
 
 def numbers(d):
     rr, rec = d["recourse_rows"], d["recourse"]["methods"]
@@ -498,7 +469,6 @@ def numbers(d):
         "explanations": "reports/explanation_consistency.json", "fairness": "reports/fairness/",
         "latency": "reports/system_latency.json", "understandability": "reports/understandability.json"}}
 
-
 def main():
     d = load()
     (OUT / "tables").mkdir(parents=True, exist_ok=True)
@@ -515,7 +485,6 @@ def main():
     fig_latency(plt, d)
     (OUT / "numbers.json").write_text(json.dumps(numbers(d), indent=2))
     print(f"{len(tables)} tables, 6 figures -> {OUT}")
-
 
 if __name__ == "__main__":
     main()

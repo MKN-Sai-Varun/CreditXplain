@@ -25,7 +25,7 @@ warnings.filterwarnings("ignore")
 RAW = Path("data/home_credit/application_train.csv")
 OUT = Path("reports/eda")
 
-REPAID, DEFAULTED = "#2a78d6", "#eb6834"          # categorical slots 1 and 2
+REPAID, DEFAULTED = "#2a78d6", "#eb6834"
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 AGE_BINS = [0, 25, 35, 45, 55, 100]                 # the bands of src/fairness_audit.py
 AGE_LABELS = ["<25", "25-35", "35-45", "45-55", "55+"]
@@ -42,19 +42,14 @@ DISTRIBUTIONS = [
 GROUPS = [("AGE_BAND", "Age band"), ("NAME_INCOME_TYPE", "Income type"),
           ("NAME_EDUCATION_TYPE", "Education"), ("NAME_FAMILY_STATUS", "Family status")]
 
-
-# ---------------------------------------------------------------- summaries
-
 def missing_table(df):
     """Columns with missing values: count and share, most missing first."""
     n = df.isna().sum()
     n = n[n > 0].sort_values(ascending=False)
     return pd.DataFrame({"missing": n.astype(int), "share": (n / len(df)).round(4)})
 
-
 def age_band(days_birth):
     return pd.cut(-pd.Series(days_birth) / 365.25, bins=AGE_BINS, labels=AGE_LABELS).astype(str)
-
 
 def default_rate_by(df, col, target="TARGET", min_count=0):
     """Applicants and default rate per group, groups smaller than min_count left out."""
@@ -64,7 +59,6 @@ def default_rate_by(df, col, target="TARGET", min_count=0):
     g["default_rate"] = g["default_rate"].round(4)
     return g
 
-
 def top_correlations(df, target="TARGET", k=15):
     """Numeric columns ranked by absolute Spearman correlation with the target."""
     num = df.select_dtypes(include=[np.number]).drop(columns=[target, "SK_ID_CURR"], errors="ignore")
@@ -72,16 +66,12 @@ def top_correlations(df, target="TARGET", k=15):
     order = corr.abs().sort_values(ascending=False).index[:k]
     return pd.DataFrame({"spearman": corr[order].round(4)})
 
-
-# ---------------------------------------------------------------- figures
-
 def _style(ax):
     ax.spines[["top", "right"]].set_visible(False)
     ax.spines[["left", "bottom"]].set_color(MUTED)
     ax.tick_params(colors=MUTED, labelsize=8)
     ax.grid(axis="x", color=GRID, linewidth=0.6)
     ax.set_axisbelow(True)
-
 
 def plot_missing(missing, path, k=20):
     top = missing.head(k).iloc[::-1]
@@ -98,7 +88,6 @@ def plot_missing(missing, path, k=20):
     fig.tight_layout()
     fig.savefig(path, dpi=200)
     plt.close(fig)
-
 
 def plot_distributions(df, path):
     fig, axes = plt.subplots(2, 3, figsize=(9, 5.2))
@@ -122,12 +111,11 @@ def plot_distributions(df, path):
     fig.savefig(path, dpi=200)
     plt.close(fig)
 
-
 def plot_group_rates(tables, overall, path):
     fig, axes = plt.subplots(2, 2, figsize=(9, 6))
     for ax, (col, label) in zip(axes.flat, GROUPS):
         t = tables[col]
-        t = t.iloc[::-1] if col == "AGE_BAND" else t.sort_values("default_rate")   # youngest / riskiest on top
+        t = t.iloc[::-1] if col == "AGE_BAND" else t.sort_values("default_rate")
         y = np.arange(len(t))
         ax.barh(y, t["default_rate"] * 100, color=REPAID, height=0.65)
         ax.set_yticks(y, [f"{g}  (n={n:,})" for g, n in zip(t.index, t["n"])], fontsize=7)
@@ -140,9 +128,6 @@ def plot_group_rates(tables, overall, path):
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(path, dpi=200)
     plt.close(fig)
-
-
-# ---------------------------------------------------------------- report
 
 def write_report(s, path):
     pct = lambda x: f"{x:.2%}"
@@ -220,7 +205,6 @@ def write_report(s, path):
                   "ranking (`reports/shap/`).", ""]
     path.write_text("\n".join(lines))
 
-
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     df = pd.read_csv(RAW)
@@ -277,7 +261,6 @@ def main():
     write_report(summary, OUT / "eda_report.md")
     print(json.dumps({k: summary[k] for k in ("rows", "columns", "default_rate", "employed_placeholder")}, indent=2))
     print("wrote", sorted(p.name for p in OUT.iterdir()))
-
 
 if __name__ == "__main__":
     main()

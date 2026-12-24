@@ -4,21 +4,9 @@ Validates inputs and assigns applicants to bands based on risk probability.
 """
 import numpy as np
 
-
 def decide(probabilities, approve_below=0.08, reject_from=0.20):
     """
     Classify risk probabilities into three decision bands.
-    
-    Args:
-        probabilities: array of default probabilities (0-1)
-        approve_below: threshold for automatic approval (low risk)
-        reject_from: threshold for automatic rejection (high risk)
-    
-    Returns:
-        array of decisions: "approve", "review", or "reject"
-    
-    Raises:
-        ValueError: if thresholds are invalid
     """
     if not 0 <= approve_below < reject_from <= 1:
         raise ValueError(
@@ -37,22 +25,12 @@ def decide(probabilities, approve_below=0.08, reject_from=0.20):
     
     return decisions
 
-
 def decide_one(probability, approve_below=0.08, reject_from=0.20):
     """
     Classify a single applicant's risk probability.
-    
-    Args:
-        probability: default probability (0-1)
-        approve_below: threshold for automatic approval
-        reject_from: threshold for automatic rejection
-    
-    Returns:
-        "approve", "review", or "reject"
     """
     result = decide([probability], approve_below, reject_from)
     return result[0]
-
 
 def select_cutoffs(val_probs, y_val, max_approve_default=0.03, min_reject_default=0.20):
     """

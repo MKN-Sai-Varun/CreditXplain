@@ -20,7 +20,6 @@ def test_create_access_token():
     assert token is not None
     assert len(token) > 0
     
-    # Decode and verify
     payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
     assert payload["sub"] == "test@example.com"
     assert "exp" in payload
@@ -31,8 +30,6 @@ def test_password_hash_uniqueness():
     hash1 = get_password_hash(password)
     hash2 = get_password_hash(password)
     
-    # Hashes should be different (bcrypt uses salt)
     assert hash1 != hash2
-    # But both should verify
     assert verify_password(password, hash1) is True
     assert verify_password(password, hash2) is True

@@ -6,17 +6,14 @@ import pytest
 from src.understandability_eval import (applicant_text, has_plain_name, jargon_hits, readability,
                                         syllables, words)
 
-
 @pytest.mark.parametrize("word,n", [("the", 1), ("loan", 1), ("make", 1), ("table", 2), ("credit", 2),
                                     ("income", 2), ("approved", 2), ("repayment", 3), ("application", 4)])
 def test_syllables(word, n):
     assert syllables(word) == n
 
-
 def test_words_skip_numbers():
     assert words("INR 1,20,000 to INR 90,000") == ["INR", "to", "INR"]
     assert syllables("1,20,000") == 0
-
 
 def test_readability_hand_example():
     # 6 one-syllable words in one sentence: 206.835 - 1.015*6 - 84.6*1 = 116.145; grade 0.39*6 + 11.8 - 15.59 = -1.45
@@ -25,25 +22,21 @@ def test_readability_hand_example():
     assert r["flesch_reading_ease"] == pytest.approx(116.1, abs=0.06)
     assert r["fk_grade"] == pytest.approx(-1.4, abs=0.06)
 
-
 def test_readability_counts_hyphen_parts_and_skips_empty_lines():
     r = readability(["Credit-bureau score", "12,000", ""])
     assert r["sentences"] == 1 and r["words"] == 3
     assert readability([]) is None and readability(["42%"]) is None
-
 
 def test_jargon_and_raw_columns():
     hits = jargon_hits(["EXT_SOURCE_MEAN raises risk", "SHAP features in log-odds"])
     assert hits == {"raw column name": 1, "shap": 1, "feature": 1, "log-odds": 1}
     assert jargon_hits(["Loan amount compared with income: raises risk"]) == {}
 
-
 def test_plain_name_rule():
     assert has_plain_name("EXT_SOURCE_MEAN")
-    assert has_plain_name("AMT_CREDIT_LOG")                 # log of a named column
-    assert has_plain_name("OCCUPATION_TYPE_Laborers")       # one-hot category
+    assert has_plain_name("AMT_CREDIT_LOG")
+    assert has_plain_name("OCCUPATION_TYPE_Laborers")
     assert not has_plain_name("SOME_UNNAMED_COLUMN")
-
 
 def test_applicant_text_uses_app_wording():
     from backend.services import report_service as rs

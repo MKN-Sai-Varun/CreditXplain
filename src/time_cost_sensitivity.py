@@ -29,12 +29,10 @@ REPORT = Path("reports/time_cost_sensitivity.json")
 COSTS = [0.02, 0.04, 0.08]
 BASELINE = 0.04
 
-
 def option_key(opt):
     """What the applicant is told: which levers, how long to wait, and the new amounts."""
     amounts = tuple(round(c["recommended"]) for c in opt["changes"] if c["feature"].startswith("AMT_"))
     return tuple(opt["levers"]), opt["wait_months"], amounts
-
 
 def compare(runs, baseline):
     """Per time cost: how the first option and the shown set differ from the baseline run."""
@@ -53,7 +51,6 @@ def compare(runs, baseline):
             "same_options_shown_as_baseline": round(float(np.mean(same_set)), 4) if same_set else None,
         }
     return out
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -85,7 +82,6 @@ def main():
 
     REPORT.write_text(json.dumps(result, indent=2))
     print(json.dumps(result["tiers"], indent=2))
-
 
 if __name__ == "__main__":
     main()

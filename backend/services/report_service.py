@@ -23,7 +23,6 @@ from xml.sax.saxutils import escape
 
 from backend.config import settings
 
-# plain-language names for the features that most often drive decisions
 FEATURE_NAMES = {
     "CREDIT_GOODS_EXT_RISK": "Loan size compared with the goods price, together with credit-bureau scores",
     "EXT_SOURCE_MEAN": "Credit-bureau scores (average)",
@@ -172,7 +171,6 @@ BODY = ParagraphStyle("body", parent=_styles["BodyText"], fontSize=9.5, leading=
 SMALL = ParagraphStyle("small", parent=BODY, fontSize=8, leading=10, textColor=colors.grey)
 CELL = ParagraphStyle("cell", parent=BODY, fontSize=8.5, leading=10.5)
 
-
 def feature_name(feature):
     if feature in FEATURE_NAMES:
         return FEATURE_NAMES[feature]
@@ -183,18 +181,14 @@ def feature_name(feature):
             return f"{name} ({feature[len(prefix) + 1:].replace('_', ' ').lower()})"
     return feature.replace("_", " ").capitalize()
 
-
 def _size(n):
     return f"{n} bytes" if n < 1024 else f"{n / 1024:.0f} KB"
-
 
 def money(x):
     return f"INR {x:,.0f}" if x is not None else "-"
 
-
 def _p(text, style=BODY):
     return Paragraph(escape(str(text)), style)
-
 
 def _table(rows, widths, header=True):
     data = [[_p(c, CELL) for c in r] for r in rows]
@@ -210,7 +204,6 @@ def _table(rows, widths, header=True):
     t.setStyle(TableStyle(style))
     return t
 
-
 def _render(story, title):
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, title=title, author="CreditXplain",
@@ -219,16 +212,12 @@ def _render(story, title):
     doc.build(story)
     return buf.getvalue()
 
-
-# ---------------------------------------------------------------- sections
-
 def _header(application, title):
     out = [_p(title, H1),
            _p(f"Application #{application.id} · submitted {application.created_at:%d %b %Y} · "
               f"report generated {datetime.utcnow():%d %b %Y %H:%M} UTC", SMALL),
            Spacer(1, 4)]
     return out
-
 
 def _decision(application):
     d = application.decision
@@ -241,7 +230,6 @@ def _decision(application):
     for rule in (d.eligibility or {}).get("rules", []):
         out.append(_p(f"Eligibility: {rule['reason']}"))
     return out
-
 
 def _guardian(application, detailed=False):
     g = application.guardian
@@ -258,7 +246,6 @@ def _guardian(application, detailed=False):
         rows.append([t.replace("_", " ").capitalize(), "uploaded" if t in uploaded else "still needed"])
     return [_p("Guardian", H2), _table(rows, [70 * mm, 90 * mm], header=False)]
 
-
 def _reasons(explanation, n=5):
     out = [_p("Main reasons", H2)]
     rows = (explanation.shap_values or []) if explanation else []
@@ -271,7 +258,6 @@ def _reasons(explanation, n=5):
     out.append(_table(table, [120 * mm, 40 * mm]))
     return out
 
-
 def option_lines(opt):
     lines = []
     for ch in opt.get("changes", []):
@@ -282,12 +268,10 @@ def option_lines(opt):
             lines.append(f"{ch['label']}: {money(ch['original'])} to {money(ch['recommended'])}")
     return lines
 
-
 def option_heading(k, opt):
     levers = ", ".join(LEVER_TEXT.get(lv, lv) for lv in opt.get("levers", []))
     outcome = OUTCOME_TEXT.get(opt["new_decision"], f"leads to {opt['new_decision']}")
     return f"Option {k} ({levers}): {outcome}"
-
 
 def _recourse(explanation, detailed=False):
     out = [_p("What could change the decision", H2)]
@@ -314,7 +298,6 @@ def _recourse(explanation, detailed=False):
                           SMALL))
     return out
 
-
 def _loan_terms(application):
     d = application.decision
     terms = d.loan_terms if d else None
@@ -328,7 +311,6 @@ def _loan_terms(application):
     return [_p("Loan terms", H2), _table(rows, [70 * mm, 60 * mm], header=False),
             _p("Interest rates in this academic system are illustrative and are not an offer.", SMALL)]
 
-
 def _document_requests(application):
     reqs = [log for log in sorted(application.audit_logs, key=lambda l: l.timestamp)
             if log.action == "request_documents"]
@@ -338,9 +320,6 @@ def _document_requests(application):
     for log in reqs:
         out.append(_p(f"- {log.timestamp:%d %b %Y}: {log.justification}"))
     return out
-
-
-# ---------------------------------------------------------------- reports
 
 def applicant_report(application):
     explanation = application.decision.explanation
@@ -355,7 +334,6 @@ def applicant_report(application):
     story += [Spacer(1, 8), _p(FOOTER_TEXT, SMALL)]
     return _render(story, f"Credit decision report - application {application.id}")
 
-
 def _model_info():
     path = settings.MODELS_DIR / "final_model_card.json"
     try:
@@ -368,7 +346,6 @@ def _model_info():
             ["Test ROC-AUC", f"{card.get('test_roc_auc', 0):.4f}"],
             ["Approve below / reject from", f"{card.get('approve_threshold', 0):.4f} / "
                                             f"{card.get('reject_threshold', 0):.4f}"]]
-
 
 def compliance_report(application, audit_logs, fairness=None):
     d = application.decision

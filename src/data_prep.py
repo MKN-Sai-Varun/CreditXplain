@@ -1,23 +1,19 @@
 """
-Phase 1: Data loading, cleaning, feature engineering
+Loads, cleans and prepares the Home Credit data.
 
-Fill values (median, most common value) and clipping bounds are learned from
-the training rows only, using the same stratified 80/20 split that
-src/train_baseline.py makes afterwards, so the test rows never shape them.
-Run: python src/data_prep.py --data-path data/home_credit/ --out data/processed/app_train_clean.csv
+Fill values and clipping limits are learned from the training rows only, using
+the same 80/20 split as src/train_baseline.py, so the test rows never affect them.
 """
 import argparse
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-
 def load_data(path="data/home_credit/"):
     app_train = pd.read_csv(path + "application_train.csv")
     bureau = pd.read_csv(path + "bureau.csv")
     prev_app = pd.read_csv(path + "previous_application.csv")
     return {"app_train": app_train, "bureau": bureau, "prev_app": prev_app}
-
 
 def aggregate_secondary_tables(app_df, bureau, prev_app):
     # aggregate to one row per SK_ID_CURR before merging, else rows duplicate
@@ -43,11 +39,9 @@ def aggregate_secondary_tables(app_df, bureau, prev_app):
     merged[fill_cols] = merged[fill_cols].fillna(0)
     return merged
 
-
 NO_CLIP_COLUMNS = {"SK_ID_CURR", "TARGET", "IS_EMPLOYED_ANOMALY"}
 EMPLOYED_PLACEHOLDER = 365243   # DAYS_EMPLOYED code for unemployed/pensioner, not a real value
 TEST_SIZE, SPLIT_SEED = 0.2, 42  # the split of src/train_baseline.py
-
 
 def split_mask(y, test_size=TEST_SIZE, seed=SPLIT_SEED):
     """True for training rows: the same stratified split src/train_baseline.py makes on this row order."""
@@ -57,19 +51,17 @@ def split_mask(y, test_size=TEST_SIZE, seed=SPLIT_SEED):
     mask[train_idx] = True
     return mask
 
-
 def _flag_employment(df):
     df = df.copy()
     df["IS_EMPLOYED_ANOMALY"] = (df["DAYS_EMPLOYED"] == EMPLOYED_PLACEHOLDER).astype(int)
     df.loc[df["DAYS_EMPLOYED"] == EMPLOYED_PLACEHOLDER, "DAYS_EMPLOYED"] = np.nan
     return df
 
-
 def fit_cleaning(train_df):
     """Fill values and clipping bounds, learned from the training rows only."""
     df = _flag_employment(train_df)
     num_cols = df.select_dtypes(include=[np.number]).columns
-    cat_cols = df.select_dtypes(include=["object"]).columns   # text categories; the timestamp is left alone
+    cat_cols = df.select_dtypes(include=["object"]).columns
     medians = df[num_cols].median()
     filled = df[num_cols].fillna(medians)
     # skip ID/label/binary cols so clipping doesn't corrupt them
@@ -84,7 +76,6 @@ def fit_cleaning(train_df):
     modes = df[cat_cols].mode().iloc[0] if len(cat_cols) else pd.Series(dtype=object)
     return {"medians": medians, "modes": modes, "bounds": bounds}
 
-
 def clean_data(df, stats):
     """Flags the employment placeholder, fills gaps and clips outliers with statistics from fit_cleaning."""
     df = _flag_employment(df)
@@ -97,7 +88,6 @@ def clean_data(df, stats):
         df[col] = df[col].clip(lo, hi)
     return df
 
-
 def engineer_features(df, train_mask):
     df = df.copy()
     df["CREDIT_TO_GOODS_RATIO"] = df["AMT_CREDIT"] / df["AMT_GOODS_PRICE"].replace(0, np.nan)
@@ -107,7 +97,6 @@ def engineer_features(df, train_mask):
         df[col] = df[col].fillna(df.loc[train_mask, col].median())
     return df
 
-
 def simulate_application_timestamps(df, start_date="2025-01-01", end_date="2025-12-31", seed=42):
     # dataset has no real submission date, so simulate one for the dashboard's history view
     rng = np.random.default_rng(seed)
@@ -115,7 +104,6 @@ def simulate_application_timestamps(df, start_date="2025-01-01", end_date="2025-
     df = df.copy()
     df["SIMULATED_SUBMITTED_AT"] = rng.choice(date_range, size=len(df))
     return df.sort_values("SIMULATED_SUBMITTED_AT").reset_index(drop=True)
-
 
 def run_pipeline(data_path, out_path):
     tables = load_data(data_path)
@@ -130,7 +118,6 @@ def run_pipeline(data_path, out_path):
     print(f"[data_prep] Wrote {len(df)} rows, {df.shape[1]} columns -> {out_path} "
           f"(cleaning statistics from {int(train.sum())} training rows)")
     return df
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

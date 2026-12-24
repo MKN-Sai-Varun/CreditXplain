@@ -76,7 +76,6 @@ def test_user_application_relationship(test_db):
     test_db.add_all([app1, app2])
     test_db.commit()
     
-    # Query user and check applications
     queried_user = test_db.query(User).filter(User.email == "test@example.com").first()
     assert len(queried_user.applications) == 2
 
@@ -104,7 +103,6 @@ def test_application_decision_relationship(test_db):
     test_db.add(decision)
     test_db.commit()
     
-    # Query and verify relationship
     queried_app = test_db.query(Application).filter(Application.id == application.id).first()
     assert queried_app.decision is not None
     assert queried_app.decision.decision == DecisionType.APPROVE

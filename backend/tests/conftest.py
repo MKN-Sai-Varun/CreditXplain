@@ -11,7 +11,6 @@ from backend.auth import get_password_hash
 
 PASSWORD = "pw12345"
 
-
 @pytest.fixture
 def session_factory():
     engine = create_engine(
@@ -19,7 +18,6 @@ def session_factory():
     )
     Base.metadata.create_all(bind=engine)
     return sessionmaker(bind=engine, autoflush=False, autocommit=False)
-
 
 @pytest.fixture
 def client(session_factory):
@@ -34,12 +32,10 @@ def client(session_factory):
     yield TestClient(app)
     app.dependency_overrides.clear()
 
-
 def _login(client, email):
     r = client.post("/api/auth/login", data={"username": email, "password": PASSWORD})
     assert r.status_code == 200, r.text
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
-
 
 @pytest.fixture
 def make_applicant(client):
@@ -48,11 +44,9 @@ def make_applicant(client):
         return _login(client, email)
     return _make
 
-
 @pytest.fixture
 def applicant_headers(make_applicant):
     return make_applicant()
-
 
 @pytest.fixture
 def officer_headers(client, session_factory):
@@ -70,7 +64,6 @@ def upload_dir(tmp_path, monkeypatch):
     d = tmp_path / "uploads"
     monkeypatch.setattr(settings, "UPLOAD_DIR", d)
     return d
-
 
 @pytest.fixture
 def scored_application(session_factory):

@@ -29,10 +29,8 @@ from src.model_params import EARLY_STOPPING_ROUNDS, LGBM_PARAMS
 
 REPORT = Path("reports/bootstrap_models.json")
 
-
 def model_path(k):
     return Path(f"models/bootstrap_lgbm_{k}.pkl")
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -103,7 +101,6 @@ def main():
     REPORT.write_text(json.dumps(report, indent=2))
     print(f"\n{len(aucs)} models, test AUC {np.mean(aucs):.4f} ± {np.std(aucs):.4f} "
           f"(final model {card['test_roc_auc']:.4f})")
-
 
 if __name__ == "__main__":
     main()
